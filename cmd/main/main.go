@@ -1,24 +1,45 @@
 package main
 
 import (
-	"log"
-	"match_me/internal/handlers"
-	"net/http"
+    "log"
+    "match_me/internal/handlers"
+    "match_me/internal/db"
+    "net/http"
+    "github.com/joho/godotenv"
+    "github.com/gorilla/mux"
+    "os"
 )
 
 func main() {
-	mux := http.NewServeMux()
 
-	// API
-	mux.HandleFunc("GET /users/{id}", handlers.GetUser)
-	mux.HandleFunc("GET /users/{id}/profile", handlers.GetUserProfile)
-	mux.HandleFunc("GET /users/{id}/bio", handlers.GetUserBio)
+    db.Init()
 
-	mux.HandleFunc("GET /me/profile", handlers.GetUserProfile)
-	mux.HandleFunc("GET /me/bio", handlers.GetUserBio)
+    err := godotenv.Load()
+    if err != nil {
+        log.Fatal("Error loading .env file")
+    }
 
-	mux.HandleFunc("GET /recommendations", handlers.GetRecommendations)
-	mux.HandleFunc("GET /connections", handlers.GetAllConnections)
+    jwtKey := os.Getenv("JWT_SECRET_KEY")
+    if jwtKey == "" {
+        log.Fatal("JWT_SECRET_KEY not set in .env file")
+    }
 
-	log.Fatal(http.ListenAndServe(":8080", mux))
+    r := mux.NewRouter()
+
+    // API
+    r.HandleFunc("/users/{id}", handlers.GetUser).Methods("GET")
+    r.HandleFunc("/users/{id}/profile", handlers.GetUserProfile).Methods("GET")
+    r.HandleFunc("/users/{id}/bio", handlers.GetUserBio).Methods("GET")
+
+    r.HandleFunc("/me/profile", handlers.GetUserProfile).Methods("GET")
+    r.HandleFunc("/me/bio", handlers.GetUserBio).Methods("GET")
+
+    r.HandleFunc("/recommendations", handlers.GetRecommendations).Methods("GET")
+    r.HandleFunc("/connections", handlers.GetAllConnections).Methods("GET")
+
+    // Auth
+    r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")
+    r.HandleFunc("/login", handlers.LoginUser).Methods("POST")
+
+    log.Fatal(http.ListenAndServe(":8080", r))
 }
