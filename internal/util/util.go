@@ -3,6 +3,7 @@ package util
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 )
 
 type JSONResponse struct {
@@ -21,4 +22,18 @@ func SendJSONResponse(w http.ResponseWriter, status int, message string, data in
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(response)
+}
+
+func SetCookie(w http.ResponseWriter, name string, value string, expiration *time.Time) {
+	cookie := &http.Cookie{
+		Name:     name,
+		Value:    value,
+		HttpOnly: true,
+	}
+
+	if expiration != nil {
+		cookie.Expires = *expiration
+	}
+
+	http.SetCookie(w, cookie)
 }
