@@ -37,3 +37,23 @@ func SetCookie(w http.ResponseWriter, name string, value string, expiration *tim
 
 	http.SetCookie(w, cookie)
 }
+
+func RetrieveCookie(r *http.Request, name string) (*http.Cookie, int, string) {
+	cookie, err := r.Cookie(name)
+
+	if err != nil {
+		if err == http.ErrNoCookie {
+
+			// If the cookie is not found, return with an appropriate message
+			return nil, http.StatusUnauthorized, "Authorization cookie not found. Log in to proceed."
+		}
+		// For any other error, return with an internal server error
+		return nil, http.StatusInternalServerError, "Error retrieving " + name + " cookie."
+	}
+
+	if cookie.Value == "" {
+		return nil, http.StatusUnauthorized, "Unauthorized. Log in to proceed."
+	}
+
+	return cookie, http.StatusOK, ""
+}
