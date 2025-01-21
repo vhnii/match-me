@@ -8,7 +8,7 @@ function Register() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.post('/register', { email, password });
+            await axios.post('http://localhost:8080/register', { email, password });
             alert('User registered successfully');
         } catch (error) {
             alert('Error registering user');

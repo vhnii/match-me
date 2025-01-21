@@ -7,6 +7,7 @@ import (
     "net/http"
     "github.com/joho/godotenv"
     "github.com/gorilla/mux"
+    "github.com/rs/cors"
     "os"
 )
 
@@ -41,5 +42,11 @@ func main() {
     r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")
     r.HandleFunc("/login", handlers.LoginUser).Methods("POST")
 
-    log.Fatal(http.ListenAndServe(":8080", r))
+     c := cors.New(cors.Options{
+            AllowedOrigins:   []string{"http://localhost:5173"},
+            AllowCredentials: true,
+        })
+
+    handler := c.Handler(r)
+    log.Fatal(http.ListenAndServe(":8080", handler))
 }

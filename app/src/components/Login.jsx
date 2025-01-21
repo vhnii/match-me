@@ -8,7 +8,7 @@ function Login() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.post('/login', { email, password });
+            const response = await axios.post('http://localhost:8080/login', { email, password });
             localStorage.setItem('token', response.data.token);
             alert('Login successful');
         } catch (error) {
