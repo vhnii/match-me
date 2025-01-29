@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import '../Form.css';
 
 function Register() {
     const [email, setEmail] = useState('');
@@ -16,7 +17,7 @@ function Register() {
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="form-container" onSubmit={handleSubmit}>
             <input
                 type="email"
                 value={email}

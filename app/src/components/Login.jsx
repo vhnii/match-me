@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import '../Form.css';
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -8,16 +9,13 @@ function Login() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.post('http://localhost:8080/login', { email, password });
-            localStorage.setItem('token', response.data.token);
-            alert('Login successful');
         } catch (error) {
             alert('Error logging in');
         }
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="form-container" onSubmit={handleSubmit}>
             <input
                 type="email"
                 value={email}

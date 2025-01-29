@@ -3,18 +3,13 @@ import { useState } from 'react';
 import './App.css';
 import Register from './components/Register';
 import Login from './components/Login';
-
+import Header from './components/Header';
 import { Link } from 'react-router-dom';
 
 function App() {
-    const [count, setCount] = useState(0);
-
     return (
         <Router>
-            <nav>
-                <Link to="/register">Register</Link>
-                <Link to="/login">Login</Link>
-            </nav>
+            <Header />
             <Routes>
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
