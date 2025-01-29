@@ -16,6 +16,7 @@
     margin: 10px 0;
     border: 1px solid #ccc;
     border-radius: 5px;
+    box-sizing: border-box; /* Add this line */
 }
 
 .form-container button {

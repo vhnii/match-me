@@ -38,7 +38,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 	user.Password = string(hashedPassword)
 
 	// Save user to the database
-	_, err = db.DB.Exec("INSERT INTO users (email, password) VALUES ($1, $2)", user.Email, user.Password)
+    _, err = db.DB.Exec("INSERT INTO users (name, birthdate, gender, email, password) VALUES ($1, $2, $3, $4, $5)", user.Name, user.Birthdate, user.Gender, user.Email, user.Password)
 	if err != nil {
 		log.Printf("Error saving user to database: %v", err)
 		util.SendJSONResponse(w, http.StatusInternalServerError, "Error saving user to database", nil)
