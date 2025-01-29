@@ -4,6 +4,7 @@ import './App.css';
 import Register from './components/Register';
 import Login from './components/Login';
 import Header from './components/Header';
+import Chat from './pages/Chat';
 import { Link } from 'react-router-dom';
 
 function App() {
@@ -11,6 +12,7 @@ function App() {
         <Router>
             <Header />
             <Routes>
+                <Route path="/chat" element={<Chat />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
             </Routes>
