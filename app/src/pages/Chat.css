@@ -1,14 +1,3 @@
-html, body, #root {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #242424;
-}
-
 p {
     color: #32465a;
 }
