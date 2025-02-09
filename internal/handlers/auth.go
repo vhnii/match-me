@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -30,6 +31,9 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Generate a new UUID for the user
+	user.ID = uuid.New()
+
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 	if err != nil {
 		util.SendJSONResponse(w, http.StatusInternalServerError, "Error hashing password", nil)
@@ -38,7 +42,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 	user.Password = string(hashedPassword)
 
 	// Save user to the database
-    _, err = db.DB.Exec("INSERT INTO users (name, birthdate, gender, email, password) VALUES ($1, $2, $3, $4, $5)", user.Name, user.Birthdate, user.Gender, user.Email, user.Password)
+	_, err = db.DB.Exec("INSERT INTO users (name, birthdate, gender, email, password) VALUES ($1, $2, $3, $4, $5)", user.Name, user.Birthdate, user.Gender, user.Email, user.Password)
 	if err != nil {
 		log.Printf("Error saving user to database: %v", err)
 		util.SendJSONResponse(w, http.StatusInternalServerError, "Error saving user to database", nil)
@@ -93,7 +97,8 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	util.SetCookie(w, "token", tokenString, &expirationTime)
+	util.SetCookie(w, "token", tokenString, &expirationTime, true)
+	util.SetCookie(w, "userid", dbUser.ID.String(), &expirationTime, false)
 
 	util.SendJSONResponse(w, http.StatusOK, "Login successful", nil)
 }
