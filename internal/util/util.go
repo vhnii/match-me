@@ -24,11 +24,12 @@ func SendJSONResponse(w http.ResponseWriter, status int, message string, data in
 	json.NewEncoder(w).Encode(response)
 }
 
-func SetCookie(w http.ResponseWriter, name string, value string, expiration *time.Time) {
+func SetCookie(w http.ResponseWriter, name string, value string, expiration *time.Time, httpOnly bool) {
+
 	cookie := &http.Cookie{
 		Name:     name,
 		Value:    value,
-		HttpOnly: true,
+		HttpOnly: httpOnly,
 	}
 
 	if expiration != nil {
