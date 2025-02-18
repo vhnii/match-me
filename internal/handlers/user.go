@@ -38,3 +38,12 @@ func GetUserBio(w http.ResponseWriter, r *http.Request) {
 
 	service.GetUserBio(w, r)
 }
+
+func SetupUserProfile(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		util.SendJSONResponse(w, http.StatusMethodNotAllowed, "Method not allowed", nil)
+		return
+	}
+
+	service.SetupUserProfile(w,r)
+}

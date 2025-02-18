@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -31,9 +30,6 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Generate a new UUID for the user
-	user.ID = uuid.New()
-
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 	if err != nil {
 		util.SendJSONResponse(w, http.StatusInternalServerError, "Error hashing password", nil)
@@ -42,10 +38,20 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 	user.Password = string(hashedPassword)
 
 	// Save user to the database
-	_, err = db.DB.Exec("INSERT INTO users (name, birthdate, gender, email, password) VALUES ($1, $2, $3, $4, $5)", user.Name, user.Birthdate, user.Gender, user.Email, user.Password)
+	err = db.DB.QueryRow("INSERT INTO users (name, birthdate, gender, email, password) VALUES ($1, $2, $3, $4, $5) RETURNING id", user.Name, user.Birthdate, user.Gender, user.Email, user.Password).Scan(&user.ID)
 	if err != nil {
 		log.Printf("Error saving user to database: %v", err)
 		util.SendJSONResponse(w, http.StatusInternalServerError, "Error saving user to database", nil)
+		return
+	}
+
+	// Create entry to user_profile table in database
+	_, err = db.DB.Exec(
+		"INSERT INTO user_profiles (user_id, interests, hobbies, music_preferences, food_preferences, profile_completed) VALUES ($1, '', '', '', '', false)",
+		user.ID,
+	)
+	if err != nil {
+		util.SendJSONResponse(w, http.StatusInternalServerError, "Error creating user profile.", map[string]interface{}{"Error": err})
 		return
 	}
 
@@ -66,7 +72,8 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var dbUser models.User
-	err = db.DB.QueryRow("SELECT id, email, password FROM users WHERE email = $1", user.Email).Scan(&dbUser.ID, &dbUser.Email, &dbUser.Password)
+	var profileCompleted bool
+	err = db.DB.QueryRow("SELECT u.id, u.email, u.password, up.profile_completed FROM users u LEFT JOIN user_profiles up ON u.id = up.user_id WHERE email = $1", user.Email).Scan(&dbUser.ID, &dbUser.Email, &dbUser.Password, &profileCompleted)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			util.SendJSONResponse(w, http.StatusUnauthorized, "Invalid email or password", nil)
@@ -100,5 +107,5 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 	util.SetCookie(w, "token", tokenString, &expirationTime, true)
 	util.SetCookie(w, "userid", dbUser.ID.String(), &expirationTime, false)
 
-	util.SendJSONResponse(w, http.StatusOK, "Login successful", nil)
+	util.SendJSONResponse(w, http.StatusOK, "Login successful", map[string]interface{}{"id": dbUser.ID.String(), "profileCompleted": profileCompleted})
 }

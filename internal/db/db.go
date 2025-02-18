@@ -69,7 +69,22 @@ func CreateTables() {
             isread bool NOT NULL,
 			delivered BOOLEAN DEFAULT FALSE
 
-        );`,
+        );
+		
+		CREATE TABLE IF NOT EXISTS user_profiles (
+			user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+			username TEXT,
+			bio TEXT,
+			interests TEXT NOT NULL,
+			hobbies TEXT NOT NULL,
+			music_preferences TEXT NOT NULL,
+			food_preferences TEXT NOT NULL,
+			profile_picture TEXT,
+			looking_for TEXT,
+			profile_completed BOOLEAN DEFAULT FALSE,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+		);`,
 	}
 
 	for _, query := range queries {

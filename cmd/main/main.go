@@ -1,14 +1,15 @@
 package main
 
 import (
-    "log"
-    "match_me/internal/handlers"
-    "match_me/internal/db"
-    "net/http"
-    "github.com/joho/godotenv"
-    "github.com/gorilla/mux"
-    "github.com/rs/cors"
-    "os"
+	"log"
+	"match_me/internal/db"
+	"match_me/internal/handlers"
+	"net/http"
+	"os"
+
+	"github.com/gorilla/mux"
+	"github.com/joho/godotenv"
+	"github.com/rs/cors"
 )
 
 func main() {
@@ -34,6 +35,8 @@ func main() {
 
     r.HandleFunc("/me/profile", handlers.GetUserProfile).Methods("GET")
     r.HandleFunc("/me/bio", handlers.GetUserBio).Methods("GET")
+
+	r.HandleFunc("/setup-profile", handlers.SetupUserProfile).Methods("POST")
 
     r.HandleFunc("/recommendations", handlers.GetRecommendations).Methods("GET")
     r.HandleFunc("/connections", handlers.GetAllConnections).Methods("GET")
