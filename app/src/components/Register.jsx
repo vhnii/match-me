@@ -9,18 +9,32 @@ function Register() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [errorMsg, setErrorMsg] = useState(null);
+    
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (password !== confirmPassword) {
-            alert('Passwords do not match');
+            setErrorMsg(`Error: Passwords do not match.`);
             return;
         }
         try {
-            await axios.post('http://localhost:8080/register', { name, birthdate, gender, email, password });
+            const response = await axios.post('http://localhost:8080/register', { name, birthdate, gender, email, password });
+
+            if (response.status == 201) {
+                setName('');
+                setBirthdate('');
+                setGender('');
+                setEmail('');
+                setPassword('');
+                setConfirmPassword('');
+            } else {
+                setErrorMsg(`Error: ${response.message}`);
+            }
             alert('User registered successfully');
         } catch (error) {
-            alert('Error registering user');
+            setErrorMsg(`Error: ${error.response.data.message}`);
+            console.error("Error registering user: ", error)
         }
     };
 
@@ -71,6 +85,12 @@ function Register() {
                 required
             />
             <button type="submit">Register</button>
+
+            {errorMsg && (
+                <div className="error-message">
+                    {errorMsg}
+                </div>
+            )}
         </form>
     );
 }
