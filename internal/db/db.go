@@ -85,6 +85,18 @@ func CreateTables() {
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		);`,
+
+		`CREATE TABLE IF NOT EXISTS locations (
+			loc_id SERIAL PRIMARY KEY,
+			location TEXT UNIQUE
+		);`,
+
+		`
+		INSERT INTO locations (location) 
+		VALUES 
+		('Tartu'), ('Tallinn'), ('Pärnu'), ('Rakvere'), ('Narva'),
+		('Jõhvi'), ('Viljandi'), ('Valga'), ('Võru')
+		ON CONFLICT (location) DO NOTHING;`,
 	}
 
 	for _, query := range queries {

@@ -14,7 +14,8 @@ import (
 
 func main() {
 
-    db.Init()
+	db.Init()
+	db.CreateTables()
 
     err := godotenv.Load()
     if err != nil {
@@ -38,8 +39,9 @@ func main() {
 
 	r.HandleFunc("/setup-profile", handlers.SetupUserProfile).Methods("POST")
 
-    r.HandleFunc("/recommendations", handlers.GetRecommendations).Methods("GET")
-    r.HandleFunc("/connections", handlers.GetAllConnections).Methods("GET")
+	r.HandleFunc("/recommendations", handlers.GetRecommendations).Methods("GET") // max 10 recommendations, only id and nothing else
+	r.HandleFunc("/connections", handlers.GetAllConnections).Methods("GET")      // returns list of connected profiles
+	r.HandleFunc("/locations", handlers.GetAllLocations).Methods("GET")
 
     // Auth
     r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")

@@ -1,15 +1,35 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './ProfileSetup.css';
 
 function ProfileSetup() {
     const [username, setUsername] = useState('');
     const [bio, setBio] = useState('');
+    const [location, setLocation] = useState('');
+    const [locations, setLocations] = useState([]);
     const [hobbies, setHobbies] = useState('');
     const [interests, setInterests] = useState('');
     const [foodPreferences, setFoodPreferences] = useState('');
     const [musicPreferences, setMusicPreferences] = useState('');
+    const [lookingFor, setlookingFor] = useState('');
     const [errorMsg, setErrorMsg] = useState(null);
+
+
+
+    // Fetch locations
+    useEffect(() => {
+        const fetchLocations = async () => {
+            try {
+                const response = await axios.get('http://localhost:8080/locations', {withCredentials: true});
+                console.log("response: ", response)
+                setLocations(response.data.data.locations);
+            } catch (error) {
+                console.error('Error fetching locations: ', error)
+            }
+        };
+
+        fetchLocations();
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -18,10 +38,12 @@ function ProfileSetup() {
             await axios.post('http://localhost:8080/setup-profile', {
                 username,
                 bio,
+                location,
                 hobbies,
                 interests,
                 foodPreferences,
-                musicPreferences
+                musicPreferences,
+                lookingFor
             }, {
                 withCredentials: true
             });
@@ -50,6 +72,15 @@ function ProfileSetup() {
                 placeholder="About Me"
                 required
             />
+
+            <select value={location} onChange={(e) => { setLocation(e.target.value)}} required>
+                <option value="">Select Location</option>
+                {locations.map((loc) => (
+                    <option key={loc.id} value={loc.location}>
+                        {loc.location}
+                    </option>
+                ))}
+            </select>
             <input
                 type="text"
                 value={hobbies}
@@ -76,6 +107,14 @@ function ProfileSetup() {
                 value={musicPreferences}
                 onChange={(e) => setMusicPreferences(e.target.value)}
                 placeholder="Favorite Music Genres (comma-separated)"
+                required
+            />
+
+            <input
+                type="text"
+                value={lookingFor}
+                onChange={(e) => setlookingFor(e.target.value)}
+                placeholder="What are you looking for?"
                 required
             />
             <button type="submit">Complete Profile</button>
