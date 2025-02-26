@@ -34,8 +34,8 @@ func SetupUserProfile(w http.ResponseWriter, r *http.Request) {
 	musicPreferences := strings.ReplaceAll(userProfile.MusicPreferences, ",", ", ")
 
 	// Update the user_profiles table and set updated_at to current time
-	query := `UPDATE user_profiles SET interests = $1, hobbies = $2, music_preferences = $3, food_preferences = $4, bio = $5, profile_completed = true, updated_at = CURRENT_TIMESTAMP WHERE user_id = $6`
-	_, err := db.DB.Exec(query, interests, hobbies, musicPreferences, foodPreferences, userProfile.Bio, userid)
+	query := `UPDATE user_profiles SET username = $1, interests = $2, hobbies = $3, music_preferences = $4, food_preferences = $5, bio = $6, looking_for = $7, profile_completed = true, updated_at = CURRENT_TIMESTAMP WHERE user_id = $8`
+	_, err := db.DB.Exec(query, userProfile.Username, interests, hobbies, musicPreferences, foodPreferences, userProfile.Bio, userProfile.LookingFor, userid)
 	if err != nil {
 		log.Printf("Error updating user profile: %v", err)
 		util.SendJSONResponse(w, http.StatusInternalServerError, "Error setting up user profile", nil)
