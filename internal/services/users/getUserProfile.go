@@ -1,12 +1,43 @@
 package service
 
 import (
+	"database/sql"
+	"fmt"
+	"match_me/internal/db"
 	"match_me/internal/util"
 	"net/http"
+
+	"github.com/gorilla/mux"
 )
+
+type UserProfileResponse struct {
+	ID       string `json:"id"`
+	Username string `json:"username"`
+	Bio      string `json:"bio"`
+}
 
 // Returns user profile data (about me type information)
 func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 
-	util.SendJSONResponse(w, http.StatusOK, "User fetched successfully.", map[string]interface{}{"About me": "user about me"})
+	vars := mux.Vars(r)
+	userID := vars["id"]
+
+	db := db.GetDB()
+
+	query := `SELECT user_id, username, bio FROM USER_PROFILES where user_id = $1;`
+
+	var profile UserProfileResponse
+
+	err := db.QueryRow(query, userID).Scan(&profile.ID, &profile.Username, &profile.Bio)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			util.SendJSONResponse(w, http.StatusNotFound, "User info not found", nil)
+		} else {
+			util.SendJSONResponse(w, http.StatusInternalServerError, "Error fetching user info", nil)
+			fmt.Println("Error: ", err)
+		}
+		return
+	}
+
+	util.SendJSONResponse(w, http.StatusOK, "User profile fetched successfully.", map[string]interface{}{"user": profile})
 }
