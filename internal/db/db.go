@@ -80,6 +80,7 @@ func CreateTables() {
 			music_preferences TEXT NOT NULL,
 			food_preferences TEXT NOT NULL,
 			profile_picture TEXT,
+			location TEXT NOT NULL,
 			looking_for TEXT NOT NULL,
 			profile_completed BOOLEAN DEFAULT FALSE,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

@@ -15,6 +15,7 @@ type UserBioResponse struct {
 	Hobbies          []string `json:"hobbies"`
 	MusicPreferences []string `json:"musicPreferences"`
 	FoodPreferences  []string `json:"foodPreferences"`
+	Location         string   `json:"location"`
 	LookingFor       *string  `json:"lookingFor"`
 }
 
@@ -26,12 +27,12 @@ func GetUserBio(w http.ResponseWriter, r *http.Request) {
 
 	db := db.GetDB()
 
-	query := `SELECT user_id, interests, hobbies, music_preferences, food_preferences, looking_for FROM USER_PROFILES WHERE user_id = $1;`
+	query := `SELECT user_id, interests, hobbies, music_preferences, food_preferences, location, looking_for FROM USER_PROFILES WHERE user_id = $1;`
 
 	var tmpInterests, tmpHobbies, tmpMusicPref, tmpFoodPref string
 	var bio UserBioResponse
 
-	err := db.QueryRow(query, userID).Scan(&bio.ID, &tmpInterests, &tmpHobbies, &tmpMusicPref, &tmpFoodPref, &bio.LookingFor)
+	err := db.QueryRow(query, userID).Scan(&bio.ID, &tmpInterests, &tmpHobbies, &tmpMusicPref, &tmpFoodPref, &bio.Location, &bio.LookingFor)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			util.SendJSONResponse(w, http.StatusNotFound, "User bio found", nil)

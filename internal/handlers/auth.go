@@ -47,7 +47,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request) {
 
 	// Create entry to user_profile table in database
 	_, err = db.DB.Exec(
-		"INSERT INTO user_profiles (user_id, username, bio, interests, hobbies, music_preferences, food_preferences, looking_for, profile_completed) VALUES ($1, '', '', '', '', '', '', '', false)",
+		"INSERT INTO user_profiles (user_id, username, bio, interests, hobbies, music_preferences, food_preferences, location, looking_for, profile_completed) VALUES ($1, '', '', '', '', '', '', '', '', false)",
 		user.ID,
 	)
 	if err != nil {
