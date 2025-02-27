@@ -1,0 +1,176 @@
+
+.user-profile-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 2rem auto;
+    font-family: Arial, sans-serif;
+    color: #333;
+  }
+  
+
+  .page-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .page-header h1 {
+    color: #f9f9f9;
+  }
+  
+
+  .profile-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  
+  .profile-left {
+    flex: 1;
+    min-width: 250px;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .profile-right {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .profile-card,
+  .info-card {
+    background-color: #f9f9f9;
+    border-radius: 4px;
+    padding: 1rem;
+    box-shadow: 0 0 5px rgba(0,0,0,0.05);
+  }
+  
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 1rem;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+  }
+  .profile-avatar img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  
+  .profile-card h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 1.5rem;
+  }
+  .title {
+    margin: 0.5rem 0;
+    text-align: center;
+    font-weight: normal;
+    color: #777;
+  }
+  .location {
+    margin: 0.5rem 0;
+    text-align: center;
+    color: #999;
+  }
+  
+  .profile-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .follow-btn {
+    background-color: #007bff;
+    color: #fff;
+  }
+
+  .follow-btn:hover {
+    background-color: #1888ff;
+  }
+
+  .message-btn {
+    background-color: #6c757d;
+    color: #fff;
+  }
+
+  .message-btn:hover {
+    background-color: #5a6268;
+  }
+
+  .edit-btn {
+    background-color: #4CAF50;
+    color: #fff;
+  }
+
+  .edit-btn:hover {
+    background-color: #45a049;
+  }
+  
+
+  .info-card .info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .info-card .info-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .info-card .info-item label {
+    display: inline-block;
+    font-weight: bold;
+    margin: 0 0.5rem 0.75rem 0;
+  }
+
+  .info-card .info-item p, .info-card .info-item li:not(:last-of-type) {
+    margin-bottom: 5px;
+  }
+
+  .info-card .info-item ul {
+    list-style: none;
+  }
+
+  .info-flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+  }
+  
+  .info-item {
+    flex: 1 1 calc(50% - 20px);
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+/* Media Queries */
+  @media (max-width: 768px) {
+    .profile-wrapper {
+      flex-direction: column;
+    }
+    .profile-left,
+    .profile-right {
+      max-width: 100%;
+    }
+
+    .info-item {
+      flex: 1 1 100%;
+    }
+  }
+  

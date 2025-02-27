@@ -6,6 +6,7 @@ import Login from './components/Login';
 import Header from './components/Header';
 import Chat from './pages/Chat/Chat';
 import ProfileSetup from './pages/ProfileSetup/ProfileSetup';
+import Profile from './pages/Profile/Profile.jsx';
 import { NotificationProvider } from './context/NotificationProvider.jsx';
 
 function App() {
@@ -19,6 +20,8 @@ function App() {
                             <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/setup" element={<ProfileSetup />} />
+                            <Route path="/profile" element={<Profile />} />
+                            <Route path="/profile/:id" element={<Profile />} />
                         </Routes>
                     </NotificationProvider>
                 </main>

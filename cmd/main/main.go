@@ -29,14 +29,16 @@ func main() {
 
     r := mux.NewRouter()
 
-    // API
-    r.HandleFunc("/users/{id}", handlers.GetUser).Methods("GET")
-    r.HandleFunc("/users/{id}/profile", handlers.GetUserProfile).Methods("GET")
-    r.HandleFunc("/users/{id}/bio", handlers.GetUserBio).Methods("GET")
+	r := mux.NewRouter()
 
-    r.HandleFunc("/me/profile", handlers.GetUserProfile).Methods("GET")
-    r.HandleFunc("/me/bio", handlers.GetUserBio).Methods("GET")
+	// API
+	r.HandleFunc("/users/{id}", handlers.GetUser).Methods("GET")
+	r.HandleFunc("/users/{id}/profile", handlers.GetUserProfile).Methods("GET")
+	r.HandleFunc("/users/{id}/bio", handlers.GetUserBio).Methods("GET")
 
+	r.HandleFunc("/me", handlers.GetUser).Methods("GET")
+	r.HandleFunc("/me/profile", handlers.GetUserProfile).Methods("GET")
+	r.HandleFunc("/me/bio", handlers.GetUserBio).Methods("GET")
 	r.HandleFunc("/setup-profile", handlers.SetupUserProfile).Methods("POST")
 
 	r.HandleFunc("/recommendations", handlers.GetRecommendations).Methods("GET") // max 10 recommendations, only id and nothing else

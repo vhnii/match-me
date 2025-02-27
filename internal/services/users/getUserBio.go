@@ -22,8 +22,27 @@ type UserBioResponse struct {
 // Returns user bio (data used to power recommendations)
 func GetUserBio(w http.ResponseWriter, r *http.Request) {
 
+	var userID string
 	vars := mux.Vars(r)
-	userID := vars["id"]
+
+	if r.URL.Path == "/me/bio" {
+		// Extract userid from cookie using the RetrieveCookie function
+		cookie, status, msg := util.RetrieveCookie(r, "userid")
+		if status != http.StatusOK {
+			util.SendJSONResponse(w, status, msg, nil)
+			return
+		}
+
+		userID = cookie.Value
+	} else {
+		id, exists := vars["id"]
+		if !exists || id == "" {
+			util.SendJSONResponse(w, http.StatusBadRequest, "User ID is required", nil)
+			return
+		}
+
+		userID = id
+	}
 
 	db := db.GetDB()
 
