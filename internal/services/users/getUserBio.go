@@ -10,12 +10,12 @@ import (
 )
 
 type UserBioResponse struct {
-	ID               string  `json:"id"`
-	Interests        string  `json:"interests"`
-	Hobbies          string  `json:"hobbies"`
-	MusicPreferences string  `json:"musicPreferences"`
-	FoodPreferences  string  `json:"foodPreferences"`
-	LookingFor       *string `json:"lookingFor"`
+	ID               string   `json:"id"`
+	Interests        []string `json:"interests"`
+	Hobbies          []string `json:"hobbies"`
+	MusicPreferences []string `json:"musicPreferences"`
+	FoodPreferences  []string `json:"foodPreferences"`
+	LookingFor       *string  `json:"lookingFor"`
 }
 
 // Returns user bio (data used to power recommendations)
@@ -28,9 +28,10 @@ func GetUserBio(w http.ResponseWriter, r *http.Request) {
 
 	query := `SELECT user_id, interests, hobbies, music_preferences, food_preferences, looking_for FROM USER_PROFILES WHERE user_id = $1;`
 
+	var tmpInterests, tmpHobbies, tmpMusicPref, tmpFoodPref string
 	var bio UserBioResponse
 
-	err := db.QueryRow(query, userID).Scan(&bio.ID, &bio.Interests, &bio.Hobbies, &bio.MusicPreferences, &bio.FoodPreferences, &bio.LookingFor)
+	err := db.QueryRow(query, userID).Scan(&bio.ID, &tmpInterests, &tmpHobbies, &tmpMusicPref, &tmpFoodPref, &bio.LookingFor)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			util.SendJSONResponse(w, http.StatusNotFound, "User bio found", nil)
@@ -40,5 +41,10 @@ func GetUserBio(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	util.SendJSONResponse(w, http.StatusOK, "User fetched successfully.", map[string]interface{}{"bio": "user bio"})
+	bio.Interests = util.SplitAndTrimCommaSeparatedString(tmpInterests)
+	bio.Hobbies = util.SplitAndTrimCommaSeparatedString(tmpHobbies)
+	bio.MusicPreferences = util.SplitAndTrimCommaSeparatedString(tmpMusicPref)
+	bio.FoodPreferences = util.SplitAndTrimCommaSeparatedString(tmpFoodPref)
+
+	util.SendJSONResponse(w, http.StatusOK, "User fetched successfully.", map[string]interface{}{"bio": bio})
 }

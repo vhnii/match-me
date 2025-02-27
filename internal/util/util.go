@@ -3,6 +3,7 @@ package util
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -57,4 +58,15 @@ func RetrieveCookie(r *http.Request, name string) (*http.Cookie, int, string) {
 	}
 
 	return cookie, http.StatusOK, ""
+}
+
+func SplitAndTrimCommaSeparatedString(s string) []string {
+	if s == "" {
+		return []string{}
+	}
+	parts := strings.Split(s, ",")
+	for i, p := range parts {
+		parts[i] = strings.TrimSpace(p)
+	}
+	return parts
 }
