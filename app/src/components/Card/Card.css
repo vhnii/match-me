@@ -1,0 +1,70 @@
+.card {
+  max-width: 600px;
+  min-width: 300px;
+  width: 100%;
+  margin: 20px auto;
+  background: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  padding: 25px;
+}
+
+.profile-image img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 15px;
+}
+
+.profile-info h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #333;
+}
+
+.profile-info p {
+  margin: 8px 0 15px;
+  color: #777;
+}
+
+.buttons {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+
+.buttons button {
+  font-size: 2rem;
+  font-size: 1rem;
+  padding: 10px 15px;
+  border: none;
+  transition: background 0.3s linear;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.decline-btn svg, .accept-btn svg {
+    transition: color 0.25s ease;
+}
+
+
+.accept-btn:hover, .decline-btn:hover {
+  box-shadow: 0 0px 12px rgba(0, 0, 0, 0.15);
+}
+
+.decline-btn:hover svg, .accept-btn:hover svg {
+  color: red;
+}
+
+.view-btn {
+  background: #2196f3;
+  color: white;
+}
+
+.view-btn:hover {
+  background: #1976d2;
+}
+
+

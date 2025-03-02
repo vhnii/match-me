@@ -4,6 +4,7 @@ import './App.css';
 import Register from './components/Register';
 import Login from './components/Login';
 import Header from './components/Header';
+import Home from './pages/Home/Home'
 import Chat from './pages/Chat/Chat';
 import ProfileSetup from './pages/ProfileSetup/ProfileSetup';
 import Profile from './pages/Profile/Profile.jsx';
@@ -16,6 +17,7 @@ function App() {
                 <main>
                     <NotificationProvider>
                         <Routes>
+                            <Route path="/" element={<Home />} />
                             <Route path="/chat" element={<Chat />} />
                             <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
