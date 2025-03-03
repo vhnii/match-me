@@ -49,11 +49,14 @@ func main() {
     r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")
     r.HandleFunc("/login", handlers.LoginUser).Methods("POST")
 
-     c := cors.New(cors.Options{
-            AllowedOrigins:   []string{"http://localhost:5173"},
-            AllowCredentials: true,
-        })
+	// Mock Data
+	r.HandleFunc("/generate-users", handlers.GenerateUsersHandler)
 
-    handler := c.Handler(r)
-    log.Fatal(http.ListenAndServe(":8080", handler))
+	c := cors.New(cors.Options{
+		AllowedOrigins:   []string{"http://localhost:5173"},
+		AllowCredentials: true,
+	})
+
+	handler := c.Handler(r)
+	log.Fatal(http.ListenAndServe(":8080", handler))
 }
