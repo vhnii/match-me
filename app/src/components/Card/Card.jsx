@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faHeart } from "@fortawesome/free-solid-svg-icons";
 import axios from 'axios';
@@ -11,13 +12,13 @@ export default function Card( { user, onAction, onViewProfile } ) {
         return <div>Loading...</div>;
     }
 
-    const { name, username, age, imageUrl } = user;
+    const { id, name = "Unknown", username ="N/A", age = "Unknown", profile_picture } = user;
     
 
     return (
-        <div className="card">
+        <div className="card" data-userid={id}>
             <div className="profile-image">
-                <img src={imageUrl} alt={`${name}'s image`} />
+                <img src={profile_picture ? profile_picture : "/images/avatar_placeholder.svg"} alt={name ? `${name}'s image` : "Placeholder avatar"} />
             </div>
             <div className="profile-info">
                 <div className="name">
@@ -40,3 +41,16 @@ export default function Card( { user, onAction, onViewProfile } ) {
         
     );
 }
+
+
+Card.propTypes = {
+    user: PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string,
+        username: PropTypes.string,
+        age: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+        profile_picture: PropTypes.string
+    }),
+    onAction: PropTypes.func.isRequired,
+    onViewProfile: PropTypes.func.isRequired
+};
