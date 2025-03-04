@@ -15,5 +15,4 @@ func GetRecommendations(w http.ResponseWriter, r *http.Request) {
 	}
 
 	service.Recommendations(w, r)
-
 }

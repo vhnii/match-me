@@ -2,12 +2,15 @@ package service
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"match_me/internal/db"
+	"match_me/internal/models"
 	"match_me/internal/util"
 
 	"net/http"
 
+	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 )
 
@@ -60,4 +63,68 @@ func GetUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	util.SendJSONResponse(w, http.StatusOK, "User fetched successfully.", map[string]interface{}{"user": user})
+}
+
+// GetUserByID fetches a user profile from the database
+func GetUserByID(userID uuid.UUID) (models.UserProfile, error) {
+	var user models.UserProfile
+	query := `SELECT user_id, username, location, interests, hobbies, food_preferences, music_preferences, looking_for FROM user_profiles WHERE user_id = $1`
+	err := db.DB.QueryRow(query, userID).Scan(
+		&user.UserID, &user.Username, &user.Location, &user.Interests,
+		&user.Hobbies, &user.FoodPreferences, &user.MusicPreferences, &user.LookingFor,
+	)
+
+	if err == sql.ErrNoRows {
+		return user, errors.New("user not found")
+	} else if err != nil {
+		return user, err
+	}
+
+	return user, nil
+}
+
+// Fetche all users except the given user
+func GetAllUsersExcept(userID uuid.UUID) ([]models.UserProfile, error) {
+	var users []models.UserProfile
+	query := `SELECT user_id, location, interests, hobbies, food_preferences, music_preferences, looking_for FROM user_profiles WHERE user_id != $1`
+	rows, err := db.DB.Query(query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var user models.UserProfile
+		err := rows.Scan(&user.UserID, &user.Location, &user.Interests, &user.Hobbies, &user.FoodPreferences, &user.MusicPreferences, &user.LookingFor)
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, user)
+	}
+
+	return users, nil
+}
+
+// Get all the users that have been either accepted or rejected (users that shouldn't be shown anymore as recommendations)
+// Input UserID who's logged in
+func GetProcessedUsers(userID uuid.UUID) (map[uuid.UUID]bool, error) {
+	accepted := make(map[uuid.UUID]bool)
+
+	query := `SELECT target_user_id FROM connection_attempts WHERE user_id = $1`
+
+	rows, err := db.DB.Query(query, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var acceptedUserID uuid.UUID
+		if err := rows.Scan(&acceptedUserID); err != nil {
+			return nil, err
+		}
+		accepted[acceptedUserID] = true
+	}
+
+	return accepted, nil
 }
