@@ -50,16 +50,21 @@ func CreateTables() {
             birthdate TEXT NOT NULL,
             gender TEXT NOT NULL
         );`,
-
 		`CREATE TABLE IF NOT EXISTS connections (
-            id SERIAL PRIMARY KEY,
-            user1_id UUID REFERENCES users(id) ON DELETE CASCADE,
-            user2_id UUID REFERENCES users(id) ON DELETE CASCADE,
-            status TEXT CHECK (status IN ('pending', 'accepted', 'rejected')) NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );`,
-
+			id SERIAL PRIMARY KEY,
+			user1_id UUID REFERENCES users(id) ON DELETE CASCADE,
+			user2_id UUID REFERENCES users(id) ON DELETE CASCADE,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			UNIQUE (user1_id, user2_id)
+		);`,
+		`CREATE TABLE IF NOT EXISTS connection_attempts (
+			id SERIAL PRIMARY KEY,
+			user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+			target_user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+			status TEXT CHECK (status IN ('accepted', 'rejected')) NOT NULL,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			UNIQUE (user_id, target_user_id)  -- Prevent duplicate swipes
+		);`,
 		`CREATE TABLE IF NOT EXISTS messages (
             id SERIAL PRIMARY KEY,
             sender_id UUID REFERENCES users(id) ON DELETE CASCADE,
