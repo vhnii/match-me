@@ -23,7 +23,7 @@ func Init() {
 		log.Fatal("DB_PASSWORD not set in .env file")
 	}
 
-	connStr := "host=asusserver.duckdns.org port=9000 user=olavi dbname=users password=" + dbPassword
+	connStr := "host=asusserver.duckdns.org port=9000 user=olavi dbname=users sslmode=disable password=" + dbPassword
 	DB, err = sql.Open("postgres", connStr)
 	if err != nil {
 		log.Fatal(err)
@@ -98,8 +98,8 @@ func CreateTables() {
 		);`,
 
 		`
-		INSERT INTO locations (location) 
-		VALUES 
+		INSERT INTO locations (location)
+		VALUES
 		('Tartu'), ('Tallinn'), ('Pärnu'), ('Rakvere'), ('Narva'),
 		('Jõhvi'), ('Viljandi'), ('Valga'), ('Võru')
 		ON CONFLICT (location) DO NOTHING;`,
