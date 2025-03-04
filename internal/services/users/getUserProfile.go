@@ -11,9 +11,16 @@ import (
 )
 
 type UserProfileResponse struct {
-	ID       string `json:"id"`
-	Username string `json:"username"`
-	Bio      string `json:"bio"`
+	ID              string  `json:"id"`
+	Username        string  `json:"username"`
+	Bio             string  `json:"bio"`
+	Location        string  `json:"location"`
+	Hobbies         string  `json:"hobbies"`
+	Interests       string  `json:"interests"`
+	FoodPreferences string  `json:"food_preferences"`
+	MusicPreferences string `json:"music_preferences"`
+	LookingFor      string  `json:"looking_for"`
+	ProfilePicture  *string `json:"profile_picture,omitempty"`
 }
 
 // Returns user profile data (about me type information)
@@ -40,13 +47,11 @@ func GetUserProfile(w http.ResponseWriter, r *http.Request) {
 		userID = id
 	}
 
-	db := db.GetDB()
-
-	query := `SELECT user_id, username, bio FROM USER_PROFILES where user_id = $1;`
+	query := `SELECT user_id, username, bio, location, hobbies, interests, food_preferences, music_preferences, looking_for, profile_picture FROM user_profiles WHERE user_id = $1;`
 
 	var profile UserProfileResponse
 
-	err := db.QueryRow(query, userID).Scan(&profile.ID, &profile.Username, &profile.Bio)
+	err := db.DB.QueryRow(query, userID).Scan(&profile.ID, &profile.Username, &profile.Bio, &profile.Location, &profile.Hobbies, &profile.Interests, &profile.FoodPreferences, &profile.MusicPreferences, &profile.LookingFor, &profile.ProfilePicture)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			util.SendJSONResponse(w, http.StatusNotFound, "User info not found", nil)

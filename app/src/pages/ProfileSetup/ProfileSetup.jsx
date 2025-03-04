@@ -12,9 +12,8 @@ function ProfileSetup() {
     const [foodPreferences, setFoodPreferences] = useState('');
     const [musicPreferences, setMusicPreferences] = useState('');
     const [lookingFor, setlookingFor] = useState('');
+    const [profilePicture, setProfilePicture] = useState(null);
     const [errorMsg, setErrorMsg] = useState(null);
-
-
 
     // Fetch locations
     useEffect(() => {
@@ -34,18 +33,26 @@ function ProfileSetup() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErrorMsg(null);
+
+        const formData = new FormData();
+        formData.append('username', username);
+        formData.append('bio', bio);
+        formData.append('location', location);
+        formData.append('hobbies', hobbies);
+        formData.append('interests', interests);
+        formData.append('foodPreferences', foodPreferences);
+        formData.append('musicPreferences', musicPreferences);
+        formData.append('lookingFor', lookingFor);
+        if (profilePicture) {
+            formData.append('profile_picture', profilePicture);
+        }
+
         try {
-            await axios.post('http://localhost:8080/setup-profile', {
-                username,
-                bio,
-                location,
-                hobbies,
-                interests,
-                foodPreferences,
-                musicPreferences,
-                lookingFor
-            }, {
-                withCredentials: true
+            await axios.post('http://localhost:8080/setup-profile', formData, {
+                withCredentials: true,
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
             });
             alert('Profile setup completed');
         } catch (error) {
@@ -72,7 +79,6 @@ function ProfileSetup() {
                 placeholder="About Me"
                 required
             />
-
             <select value={location} onChange={(e) => { setLocation(e.target.value)}} required>
                 <option value="">Select Location</option>
                 {locations.map((loc) => (
@@ -109,13 +115,17 @@ function ProfileSetup() {
                 placeholder="Favorite Music Genres (comma-separated)"
                 required
             />
-
             <input
                 type="text"
                 value={lookingFor}
                 onChange={(e) => setlookingFor(e.target.value)}
                 placeholder="What are you looking for?"
                 required
+            />
+            <input
+                type="file"
+                onChange={(e) => setProfilePicture(e.target.files[0])}
+                accept="image/*"
             />
             <button type="submit">Complete Profile</button>
 
