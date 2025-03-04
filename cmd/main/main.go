@@ -27,8 +27,6 @@ func main() {
         log.Fatal("JWT_SECRET_KEY not set in .env file")
     }
 
-    r := mux.NewRouter()
-
 	r := mux.NewRouter()
 
 	// API
