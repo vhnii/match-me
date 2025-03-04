@@ -29,6 +29,8 @@ func main() {
 
 	r := mux.NewRouter()
 
+    r.PathPrefix("/uploads/").Handler(http.StripPrefix("/uploads/", http.FileServer(http.Dir("./uploads"))))
+
 	// API
 	r.HandleFunc("/users/{id}", handlers.GetUser).Methods("GET")
 	r.HandleFunc("/users/{id}/profile", handlers.GetUserProfile).Methods("GET")
