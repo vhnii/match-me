@@ -4,6 +4,7 @@ import (
 	"log"
 	"match_me/internal/db"
 	"match_me/internal/handlers"
+	"match_me/internal/services/users"
 	"net/http"
 	"os"
 
@@ -40,6 +41,7 @@ func main() {
 	r.HandleFunc("/me/profile", handlers.GetUserProfile).Methods("GET")
 	r.HandleFunc("/me/bio", handlers.GetUserBio).Methods("GET")
 	r.HandleFunc("/setup-profile", handlers.SetupUserProfile).Methods("POST")
+	r.HandleFunc("/update-profile", service.UpdateUserProfile).Methods("POST")
 
 	r.HandleFunc("/recommendations", handlers.GetRecommendations).Methods("GET") // max 10 recommendations, only id and nothing else
 	r.HandleFunc("/connections", handlers.GetAllConnections).Methods("GET")      // returns list of connected profiles

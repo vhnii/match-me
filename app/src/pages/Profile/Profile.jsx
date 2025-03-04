@@ -5,6 +5,7 @@ import "./Profile.css";
 
 function Profile() {
   const { id } = useParams();
+  const [editMode, setEditMode] = useState(false);
 
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
@@ -15,6 +16,7 @@ function Profile() {
   const [musicPreferences, setMusicPreferences] = useState([]);
   const [lookingFor, setlookingFor] = useState("");
   const [profilePicture, setProfilePicture] = useState("");
+  const [newProfilePicture, setNewProfilePicture] = useState(null);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -42,6 +44,37 @@ function Profile() {
     fetchUserData();
   }, [id]);
 
+  const handleUpdateProfile = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append('username', username);
+    formData.append('bio', bio);
+    formData.append('location', location);
+    formData.append('hobbies', hobbies.join(', '));
+    formData.append('interests', interests.join(', '));
+    formData.append('foodPreferences', foodPreferences.join(', '));
+    formData.append('musicPreferences', musicPreferences.join(', '));
+    formData.append('lookingFor', lookingFor);
+    if (newProfilePicture) {
+      formData.append('profile_picture', newProfilePicture);
+    }
+
+    try {
+      await axios.post('http://localhost:8080/update-profile', formData, {
+        withCredentials: true,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      alert('Profile updated successfully');
+      setEditMode(false); // Exit edit mode after saving
+    } catch (error) {
+      alert('Error updating profile');
+      console.error('Error:', error);
+    }
+  };
+
   return (
       <div className="user-profile-container">
         <div className="page-header">
@@ -65,65 +98,132 @@ function Profile() {
                 <h2>User Information</h2>
               </div>
               <div className="info-details">
-                <div className="info-item">
-                  <label>About me</label>
-                  <p>{bio || `No bio available...`}</p>
-                  {lookingFor && lookingFor.length > 0 && (
-                      <p>Looking for: {lookingFor}</p>
-                  )}
-                </div>
-
-                <div className="info-flex">
-                  <div className="info-item">
-                    <label>Interests</label>
-                    {interests && interests.length > 0 ? (
-                        <ul>
-                          {interests.map((interest, idx) => (
-                              <li key={idx}>{interest}</li>
-                          ))}
-                        </ul>
-                    ) : (
-                        <p>No interests...</p>
-                    )}
-                  </div>
-                  <div className="info-item">
-                    <label>Hobbies</label>
-                    {hobbies && hobbies.length > 0 ? (
-                        <ul>
-                          {hobbies.map((hobby, idx) => (
-                              <li key={idx}>{hobby}</li>
-                          ))}
-                        </ul>
-                    ) : (
-                        <p>No hobbies...</p>
-                    )}
-                  </div>
-                  <div className="info-item">
-                    <label>Music Preferences</label>
-                    {musicPreferences && musicPreferences.length > 0 ? (
-                        <ul>
-                          {musicPreferences.map((mItem, idx) => (
-                              <li key={idx}>{mItem}</li>
-                          ))}
-                        </ul>
-                    ) : (
-                        <p>No music preferences...</p>
-                    )}
-                  </div>
-                  <div className="info-item">
-                    <label>Food Preferences</label>
-                    {foodPreferences && foodPreferences.length > 0 ? (
-                        <ul>
-                          {foodPreferences.map((fItem, idx) => (
-                              <li key={idx}>{fItem}</li>
-                          ))}
-                        </ul>
-                    ) : (
-                        <p>No food preferences...</p>
-                    )}
-                  </div>
-                </div>
+                {editMode ? (
+                    <form onSubmit={handleUpdateProfile}>
+                      <div className="info-item">
+                        <label>Username</label>
+                        <input
+                            type="text"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>About me</label>
+                        <textarea
+                            value={bio}
+                            onChange={(e) => setBio(e.target.value)}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>Location</label>
+                        <input
+                            type="text"
+                            value={location}
+                            onChange={(e) => setLocation(e.target.value)}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>Hobbies</label>
+                        <input
+                            type="text"
+                            value={hobbies.join(', ')}
+                            onChange={(e) => setHobbies(e.target.value.split(', '))}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>Interests</label>
+                        <input
+                            type="text"
+                            value={interests.join(', ')}
+                            onChange={(e) => setInterests(e.target.value.split(', '))}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>Food Preferences</label>
+                        <input
+                            type="text"
+                            value={foodPreferences.join(', ')}
+                            onChange={(e) => setFoodPreferences(e.target.value.split(', '))}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>Music Preferences</label>
+                        <input
+                            type="text"
+                            value={musicPreferences.join(', ')}
+                            onChange={(e) => setMusicPreferences(e.target.value.split(', '))}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>Looking For</label>
+                        <input
+                            type="text"
+                            value={lookingFor}
+                            onChange={(e) => setlookingFor(e.target.value)}
+                            required
+                        />
+                      </div>
+                      <div className="info-item">
+                        <label>Profile Picture</label>
+                        <input
+                            type="file"
+                            onChange={(e) => setNewProfilePicture(e.target.files[0])}
+                            accept="image/*"
+                        />
+                      </div>
+                      <button type="submit" className="save-btn">Save</button>
+                      <button type="button" className="cancel-btn" onClick={() => setEditMode(false)}>Cancel</button>
+                    </form>
+                ) : (
+                    <>
+                      <div className="info-item">
+                        <label>Username</label>
+                        <p>{username}</p>
+                      </div>
+                      <div className="info-item">
+                        <label>About me</label>
+                        <p>{bio}</p>
+                      </div>
+                      <div className="info-item">
+                        <label>Location</label>
+                        <p>{location}</p>
+                      </div>
+                      <div className="info-item">
+                        <label>Hobbies</label>
+                        <p>{hobbies.join(', ')}</p>
+                      </div>
+                      <div className="info-item">
+                        <label>Interests</label>
+                        <p>{interests.join(', ')}</p>
+                      </div>
+                      <div className="info-item">
+                        <label>Food Preferences</label>
+                        <p>{foodPreferences.join(', ')}</p>
+                      </div>
+                      <div className="info-item">
+                        <label>Music Preferences</label>
+                        <p>{musicPreferences.join(', ')}</p>
+                      </div>
+                      <div className="info-item">
+                        <label>Looking For</label>
+                        <p>{lookingFor}</p>
+                      </div>
+                    </>
+                )}
               </div>
+              {!editMode && (
+                  <button className="edit-btn" onClick={() => setEditMode(true)}>
+                    Edit
+                  </button>
+              )}
             </div>
           </div>
         </div>
