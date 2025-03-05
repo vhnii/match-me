@@ -47,6 +47,7 @@ func main() {
 	r.HandleFunc("/connections", handlers.GetAllConnections).Methods("GET")      // returns list of connected profiles
 	r.HandleFunc("/connections/accept", handlers.AcceptUserHandler).Methods("POST")
 	r.HandleFunc("/connections/reject", handlers.RejectUserHandler).Methods("POST")
+	r.HandleFunc("/connections/disconnect", handlers.DisconnectUserHandler).Methods("POST")
 	r.HandleFunc("/locations", handlers.GetAllLocations).Methods("GET")
 
     // Auth

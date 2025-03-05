@@ -45,6 +45,16 @@ function Profile() {
     fetchUserData();
   }, [id]);
 
+  const handleDisconnect = async (targetUserID) => {
+    try {
+      await axios.post('http://localhost:8080/connections/disconnect', { targetUserID }, { withCredentials: true });
+      alert('User disconnected successfully');
+    } catch (error) {
+      alert('Error disconnecting user');
+      console.error('Error:', error);
+    }
+  };
+
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
 
@@ -238,6 +248,7 @@ function Profile() {
                     Edit
                   </button>
               )}
+              <button onClick={() => handleDisconnect(id)}>Disconnect</button>
             </div>
           </div>
         </div>
