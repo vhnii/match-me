@@ -63,6 +63,7 @@ func UpdateUserProfile(w http.ResponseWriter, r *http.Request) {
 	foodPreferences := r.FormValue("foodPreferences")
 	musicPreferences := r.FormValue("musicPreferences")
 	lookingFor := r.FormValue("lookingFor")
+	removeProfilePicture := r.FormValue("remove_profile_picture")
 
 	hobbies = strings.ReplaceAll(hobbies, ",", ", ")
 	interests = strings.ReplaceAll(interests, ",", ", ")
@@ -75,6 +76,9 @@ func UpdateUserProfile(w http.ResponseWriter, r *http.Request) {
 	if filePath != "" {
 		query += `, profile_picture = $9 WHERE user_id = $10`
 		args = append(args, filePath, userid)
+	} else if removeProfilePicture == "true" {
+		query += `, profile_picture = '' WHERE user_id = $9`
+		args = append(args, userid)
 	} else {
 		query += ` WHERE user_id = $9`
 		args = append(args, userid)

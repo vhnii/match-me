@@ -17,6 +17,7 @@ function Profile() {
   const [lookingFor, setlookingFor] = useState("");
   const [profilePicture, setProfilePicture] = useState("");
   const [newProfilePicture, setNewProfilePicture] = useState(null);
+  const [removeProfilePicture, setRemoveProfilePicture] = useState(false);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -59,6 +60,9 @@ function Profile() {
     if (newProfilePicture) {
       formData.append('profile_picture', newProfilePicture);
     }
+    if (removeProfilePicture) {
+      formData.append('remove_profile_picture', true);
+    }
 
     try {
       await axios.post('http://localhost:8080/update-profile', formData, {
@@ -73,6 +77,11 @@ function Profile() {
       alert('Error updating profile');
       console.error('Error:', error);
     }
+  };
+
+  const handleRemoveProfilePicture = () => {
+    setRemoveProfilePicture(true);
+    alert('Profile picture removed');
   };
 
   return (
@@ -178,6 +187,11 @@ function Profile() {
                             onChange={(e) => setNewProfilePicture(e.target.files[0])}
                             accept="image/*"
                         />
+                        {profilePicture && (
+                            <button type="button" onClick={handleRemoveProfilePicture}>
+                              Remove Profile Picture
+                            </button>
+                        )}
                       </div>
                       <button type="submit" className="save-btn">Save</button>
                       <button type="button" className="cancel-btn" onClick={() => setEditMode(false)}>Cancel</button>
