@@ -53,6 +53,7 @@ func main() {
     // Auth
     r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")
     r.HandleFunc("/login", handlers.LoginUser).Methods("POST")
+    r.HandleFunc("/logout", handlers.LogoutUser).Methods("POST")
 
 	// Mock Data
 	r.HandleFunc("/generate-users", handlers.GenerateUsersHandler)

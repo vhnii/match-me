@@ -109,3 +109,9 @@ func LoginUser(w http.ResponseWriter, r *http.Request) {
 
 	util.SendJSONResponse(w, http.StatusOK, "Login successful", map[string]interface{}{"id": dbUser.ID.String(), "profileCompleted": profileCompleted})
 }
+
+func LogoutUser(w http.ResponseWriter, r *http.Request) {
+    util.SetCookie(w, "token", "", nil, true)
+    util.SetCookie(w, "userid", "", nil, false)
+    util.SendJSONResponse(w, http.StatusOK, "Logout successful", nil)
+}
