@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-// import { useNotification } from '../context/NotificationProvider.jsx';
+import { useAuth } from './AuthContext';
 import '../Form.css';
 
 function Login() {
@@ -9,7 +9,7 @@ function Login() {
     const [password, setPassword] = useState('');
     const [errorMsg, setErrorMsg] = useState(null);
     const navigate = useNavigate();
-    // const { addNotification } = useNotification();
+    const { setIsLoggedIn } = useAuth();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -23,6 +23,7 @@ function Login() {
             });
 
             if (response.status === 200) {
+                setIsLoggedIn(true);
                 if (response.data.data.profileCompleted === false || response.data.data.profileCompleted === undefined) {
                     navigate('/setup');
                   } else {  
@@ -30,12 +31,10 @@ function Login() {
                 }
             } else {
                 setErrorMsg(`Login failed: ${response.message}`);
-                // addNotification(`Login failed: ${response.message}`);
             }
         } catch (error) {
             if (error.response) {
                 setErrorMsg(`Login failed: ${error.response.data.message}`);
-                // addNotification(`Error: ${error.response.data.message}`);
                 console.error('Login error:', error.response?.data?.message);
             }
         }

@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Header.css';
 import axios from "axios";
+import { useAuth } from './AuthContext';
 
 function Header() {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const { isLoggedIn, setIsLoggedIn } = useAuth();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -25,7 +26,7 @@ function Header() {
         };
 
         checkLoginStatus();
-    }, []);
+    }, [setIsLoggedIn]);
 
     const handleLogout = async () => {
         try {

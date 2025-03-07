@@ -1,18 +1,19 @@
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { useState } from 'react';
 import './App.css';
 import Register from './components/Register';
 import Login from './components/Login';
 import Header from './components/Header';
-import Home from './pages/Home/Home'
+import Home from './pages/Home/Home';
 import Chat from './pages/Chat/Chat';
 import ProfileSetup from './pages/ProfileSetup/ProfileSetup';
 import Profile from './pages/Profile/Profile.jsx';
 import { NotificationProvider } from './context/NotificationProvider.jsx';
+import { AuthProvider } from './components/AuthContext';
 
 function App() {
     return (
         <Router>
+            <AuthProvider>
                 <Header />
                 <main>
                     <NotificationProvider>
@@ -27,7 +28,8 @@ function App() {
                         </Routes>
                     </NotificationProvider>
                 </main>
-            </Router>
+            </AuthProvider>
+        </Router>
     );
 }
 
