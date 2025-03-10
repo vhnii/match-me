@@ -8,7 +8,7 @@ import Chat from './pages/Chat/Chat';
 import ProfileSetup from './pages/ProfileSetup/ProfileSetup';
 import Profile from './pages/Profile/Profile.jsx';
 import { NotificationProvider } from './context/NotificationProvider.jsx';
-import { AuthProvider } from './components/AuthContext';
+import { AuthProvider } from './context/AuthContext.jsx';
 
 function App() {
     return (
