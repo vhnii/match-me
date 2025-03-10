@@ -4,7 +4,8 @@ import (
 	"log"
 	"match_me/internal/db"
 	"match_me/internal/handlers"
-	"match_me/internal/services/users"
+	service "match_me/internal/services/users"
+	"match_me/internal/websocket"
 	"net/http"
 	"os"
 
@@ -18,19 +19,19 @@ func main() {
 	db.Init()
 	db.CreateTables()
 
-    err := godotenv.Load()
-    if err != nil {
-        log.Fatal("Error loading .env file")
-    }
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatal("Error loading .env file")
+	}
 
-    jwtKey := os.Getenv("JWT_SECRET_KEY")
-    if jwtKey == "" {
-        log.Fatal("JWT_SECRET_KEY not set in .env file")
-    }
+	jwtKey := os.Getenv("JWT_SECRET_KEY")
+	if jwtKey == "" {
+		log.Fatal("JWT_SECRET_KEY not set in .env file")
+	}
 
 	r := mux.NewRouter()
 
-    r.PathPrefix("/uploads/").Handler(http.StripPrefix("/uploads/", http.FileServer(http.Dir("./uploads"))))
+	r.PathPrefix("/uploads/").Handler(http.StripPrefix("/uploads/", http.FileServer(http.Dir("./uploads"))))
 
 	// API
 	r.HandleFunc("/users/{id}", handlers.GetUser).Methods("GET")
@@ -50,13 +51,24 @@ func main() {
 	r.HandleFunc("/connections/disconnect", handlers.DisconnectUserHandler).Methods("POST")
 	r.HandleFunc("/locations", handlers.GetAllLocations).Methods("GET")
 
-    // Auth
-    r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")
-    r.HandleFunc("/login", handlers.LoginUser).Methods("POST")
-    r.HandleFunc("/logout", handlers.LogoutUser).Methods("POST")
+	// Auth
+	r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")
+	r.HandleFunc("/login", handlers.LoginUser).Methods("POST")
+	r.HandleFunc("/logout", handlers.LogoutUser).Methods("POST")
+	// Messages
+	r.HandleFunc("/messages", handlers.GetMessages).Methods("GET")
+
+	// Auth
+	r.HandleFunc("/register", handlers.RegisterUser).Methods("POST")
+	r.HandleFunc("/login", handlers.LoginUser).Methods("POST")
 
 	// Mock Data
 	r.HandleFunc("/generate-users", handlers.GenerateUsersHandler)
+
+	// Websockets
+	hub := websocket.WebSocketHub
+	go hub.Start()
+	r.HandleFunc("/ws", handlers.HandleWebSocket)
 
 	c := cors.New(cors.Options{
 		AllowedOrigins:   []string{"http://localhost:5173"},
