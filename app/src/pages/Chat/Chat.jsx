@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPaperPlane } from '@fortawesome/free-regular-svg-icons';
 import { format } from 'date-fns';
+import { useAuth } from '../../context/AuthContext.jsx';
 import axios from "axios";
 import "./Chat.css";
 
@@ -12,7 +13,9 @@ export default function Chat() {
   // const [userId, setUserId] = useState(null)
   const [connections, setConnections] = useState([])
   const [messages, setMessages] = useState({});
+  const [unreadMessages, setUnreadMessages] = useState({});
   const [inputValue, setInputValue] = useState("");
+  const { user } = useAuth();
 
   useEffect(() => {
     const ws = new WebSocket("ws://localhost:8080/ws");
@@ -26,6 +29,7 @@ export default function Chat() {
     ws.onmessage = (event) => {
       const receivedMessage = JSON.parse(event.data);
       const isSentByChosentUser = receivedMessage.sender === chosenUser.id;
+      const isChatOpen = chosenUser.id === receivedMessage.sender;
 
       const formattedReceivedMessage = {
         text: receivedMessage.message,
@@ -42,6 +46,13 @@ export default function Chat() {
           formattedReceivedMessage,
         ],
       }));
+
+      if (!isChatOpen) {
+        setUnreadMessages((prev) => ({
+          ...prev,
+          [receivedMessage.sender]: (prev[receivedMessage.sender] || 0) + 1,
+        }))
+      }
     }
 
     ws.onclose = () => {
@@ -74,7 +85,15 @@ export default function Chat() {
           return axios.get(`http://localhost:8080/users/${id}`)
         });
         const users = await Promise.all(usersReqs);
-        const userList = users.map((res) => res.data.data.user);
+        const userList = users.map((res) => {
+          const uData = res.data.data.user
+          return {
+            id: uData.id, 
+            name: uData.name,
+            profile_picture: uData.profile_picture ? `http://localhost:8080/uploads/${userData.profile_picture}`
+            : `http://localhost:8080/uploads/avatar_placeholder.svg`
+          }
+        });
         
         setConnections(userList);
 
@@ -140,7 +159,13 @@ export default function Chat() {
   };
 
   const handleSwitchUser = (user) => {
-    setChosenUser({id: user.id, name: user.name});
+    setChosenUser({id: user.id, name: user.name, profile_picture: user.profile_picture});
+
+    // Mark messages as read
+    setUnreadMessages((prev) => ({
+      ...prev,
+      [user.id]: 0,
+    }));
   };
   
 
@@ -148,8 +173,12 @@ export default function Chat() {
     <div className="wrapper">
       <div className="sidebar">
         <div id="profile">
-          <img id="profile-img" src={`https://i.pravatar.cc/40?u=john`} alt="" />
-          <p>John Doe</p>
+          { user && (
+            <>
+              <img id="profile-img" src={user.profile_picture} alt={user.name} />
+              <p>{user.name}</p>
+            </>
+          )}
         </div>
         <hr className="divider" />
         <div className="connected-users-heading">Connected Users</div>
@@ -161,6 +190,10 @@ export default function Chat() {
               onClick={() => handleSwitchUser(user)}
               >
                 {user.name}
+
+                <span className={`unread-badge ${unreadMessages[user.id] > 0 ? 'visible' : ''}`}>
+                  {unreadMessages[user.id] || ""}
+                </span>
               </li>
             ))}
           </ul>
@@ -168,8 +201,12 @@ export default function Chat() {
       </div>
       <div className="content">
           <div className="contact-profile">
-            <img src={`https://i.pravatar.cc/60?u=${chosenUser.name}`} alt={chosenUser.name} />
-            <p>{chosenUser.name}</p>
+            {chosenUser.id && (
+              <>
+                <img src={chosenUser.profile_picture} alt={chosenUser.name} />
+                <p>{chosenUser.name}</p>
+              </>
+            )}
           </div>
         <div className="messages">
           <ul>
@@ -177,7 +214,7 @@ export default function Chat() {
               messages[chosenUser.id].map((message, index) => (
                 <li key={index} className={message.type}>
                   {message.type === "reply" && (
-                    <img src={`https://i.pravatar.cc/40?u=${chosenUser.id}`} alt={chosenUser.name} />
+                    <img src={chosenUser.profile_picture} alt={chosenUser.name} />
                   )}
                   <div className="message-content">
                     <span className="message-date">{message.timestamp}</span>
