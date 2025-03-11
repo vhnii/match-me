@@ -1,11 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './Header.css';
-import axios from "axios";
 import { useAuth } from '../context/AuthContext';
 
 function Header() {
-    const { isLoggedIn, user, logout } = useAuth();
+    const { isLoggedIn, logout } = useAuth();
     const navigate = useNavigate();
 
     const handleLogout = async () => {
@@ -19,6 +18,8 @@ function Header() {
                 {isLoggedIn ? (
                     <>
                         <Link to="/profile" className="nav-link">Profile</Link>
+                        <Link to="/chat" className="nav-link">Chat</Link>
+                        <Link to="/" className="nav-link">Recommendations</Link>
                         <button onClick={handleLogout} className="nav-link logout-button">Logout</button>
                     </>
                 ) : (
