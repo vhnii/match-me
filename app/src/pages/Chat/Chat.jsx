@@ -10,7 +10,6 @@ import "./Chat.css";
 export default function Chat() {
   const [socket, setSocket] = useState(null)
   const [chosenUser, setChosenUser] = useState({id: "", name: ""});
-  // const [userId, setUserId] = useState(null)
   const [connections, setConnections] = useState([])
   const [sortedConnections, setSortedConnections] = useState([]);
   const [messages, setMessages] = useState({});
@@ -18,55 +17,64 @@ export default function Chat() {
   const [inputValue, setInputValue] = useState("");
   const { user } = useAuth();
 
+  
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8080/ws");
+    if (!user || !user.id) return;
+    let ws;
 
-    ws.onopen = () => {
-      setSocket(ws);
-      console.log("Connected to WebSocket");
-    }
-
-
-    ws.onmessage = (event) => {
-      const receivedMessage = JSON.parse(event.data);
-      const isSentByChosentUser = receivedMessage.sender === chosenUser.id;
-      const isChatOpen = chosenUser.id === receivedMessage.sender;
-
-      const formattedReceivedMessage = {
-        text: receivedMessage.message,
-        type: isSentByChosentUser ? "sent" : "reply",
-        timestamp: receivedMessage.created_at ? format(new Date(receivedMessage.created_at), "dd. MMMM yyyy, HH:mm")
-        : format(new Date(), "dd. MMMM yyyy, HH:mm") // fallback timestamp,
+    const connectWebSocket = () => {
+      ws = new WebSocket("ws://localhost:8080/ws");
+      
+      ws.onopen = () => {
+        setSocket(ws);
+        console.log("Connected to WebSocket");
       }
-
-
-      setMessages((prev) => ({
-        ...prev,
-        [isSentByChosentUser ? receivedMessage.recipient_id : receivedMessage.sender]: [
-          ...(prev[isSentByChosentUser ? receivedMessage.recipient_id : receivedMessage.sender] || []),
-          formattedReceivedMessage,
-        ],
-      }));
-
-      if (!isChatOpen) {
-        setUnreadMessages((prev) => ({
+      
+      ws.onmessage = (event) => {
+        const receivedMessage = JSON.parse(event.data);
+        const isSentByCurrentUser = receivedMessage.sender === user.id;
+        const isChatOpen = chosenUser.id === receivedMessage.sender;
+  
+        const formattedReceivedMessage = {
+          text: receivedMessage.message,
+          type: isSentByCurrentUser ? "sent" : "reply",
+          timestamp: receivedMessage.created_at ? format(new Date(receivedMessage.created_at), "dd. MMMM yyyy, HH:mm")
+          : format(new Date(), "dd. MMMM yyyy, HH:mm") // fallback timestamp,
+        }
+  
+        setMessages((prev) => ({
           ...prev,
-          [receivedMessage.sender]: (prev[receivedMessage.sender] || 0) + 1,
-        }))
+          [isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender]: [
+            ...(prev[isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender] || []),
+            formattedReceivedMessage,
+          ],
+        }));
+  
+        if (!isChatOpen) {
+          setUnreadMessages((prev) => ({
+            ...prev,
+            [receivedMessage.sender]: (prev[receivedMessage.sender] || 0) + 1,
+          }))
+  
+        }
+      }
+  
+      ws.onclose = () => {
+        console.log("WebSocket disconnected");
+        setSocket(null);
+        setTimeout(connectWebSocket, 3000);
+      }
+      
+      ws.onerror = (err) => {
+        console.error("WebSocket error: ", err);
+        ws.close();
       }
     }
 
-    ws.onclose = () => {
-      console.log("WebSocket disconnected");
-      setSocket(null);
-    }
-    
-    ws.onerror = (err) => {
-      console.error("WebSocket error: ", err);
-    }
+    connectWebSocket();
 
-    return () => ws.close();
-  }, []);
+    return () => ws && ws.close();
+  }, [user]);
 
 
   useEffect(() => {
@@ -118,10 +126,11 @@ export default function Chat() {
           withCredentials: true,
         });
 
+
         // Format message, also determine if message was sent or is reply
         const formattedMessages = response.data?.data?.messages.map((message) => ({
           text: message.message,
-          type: message.sender === chosenUser.id ? "sent" : "reply",
+          type: message.sender === chosenUser.id ? "reply" : "sent",
           timestamp: message.created_at
           ? format(new Date(message.created_at), "dd. MMMM yyyy, HH:mm")
           : format(new Date(), "dd. MMMM yyyy, HH:mm"), // fallback timestamp
@@ -161,7 +170,6 @@ export default function Chat() {
 
       setMessages((prev) => ({
         ...prev,
-        // [currentUser.id]: [...(prev[currentUser.id] || []), { type: "sent", text: inputValue, timestamp: format(new Date(), "dd. MMMM yyyy, HH:mm:ss", { locale: et }) }]
         [chosenUser.id]: [...(prev[chosenUser.id] || []), { type: "sent", text: inputValue, timestamp: format(new Date(), "dd. MMMM yyyy, HH:mm") }]
       }));
       setInputValue("");

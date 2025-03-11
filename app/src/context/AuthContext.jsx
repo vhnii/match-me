@@ -15,7 +15,7 @@ export const AuthProvider = ({ children }) => {
                 if (response.status === 200) {
                     setIsLoggedIn(true);
                     setUser({
-                        id: response.data.data.user_id,
+                        id: response.data.data.user.id,
                         name: response.data.data.user.name,
                         profile_picture: response.data.data.user.profile_picture ? `http://localhost:8080/${response.data.data.user.profile_picture}`
                         : `http://localhost:8080/uploads/avatar_placeholder.svg`
