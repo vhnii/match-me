@@ -12,6 +12,7 @@ export default function Chat() {
   const [chosenUser, setChosenUser] = useState({id: "", name: ""});
   // const [userId, setUserId] = useState(null)
   const [connections, setConnections] = useState([])
+  const [sortedConnections, setSortedConnections] = useState([]);
   const [messages, setMessages] = useState({});
   const [unreadMessages, setUnreadMessages] = useState({});
   const [inputValue, setInputValue] = useState("");
@@ -138,6 +139,15 @@ export default function Chat() {
     fetchMessages();
   }, [chosenUser]);
 
+  // Sort users with unread messages (move them to top)
+  useEffect(() => {
+    setSortedConnections([...connections].sort((a, b) => {
+      const unreadA = unreadMessages[a.id] || 0;
+      const unreadB = unreadMessages[b.id] || 0;
+      return unreadB - unreadA;
+    }));
+  }, [unreadMessages, connections]);
+
 
   const handleSendMessage = () => {
     if (inputValue.trim() && socket && chosenUser.id) {
@@ -184,7 +194,7 @@ export default function Chat() {
         <div className="connected-users-heading">Connected Users</div>
         <div className="contacts">
           <ul>
-            {connections.map((user) => (
+            {sortedConnections.map((user) => (
               <li key={user.id} data-id={user.id}
               className={`contact ${chosenUser.id === user.id ? "active" : ""}`}
               onClick={() => handleSwitchUser(user)}
