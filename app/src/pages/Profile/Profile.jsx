@@ -81,6 +81,14 @@ function Profile() {
           'Content-Type': 'multipart/form-data',
         },
       });
+
+
+      if (newProfilePicture) {
+        setProfilePicture(`http://localhost:8080/uploads/${newProfilePicture.name}`);
+      } else if (removeProfilePicture) {
+        setProfilePicture(`http://localhost:8080/uploads/avatar_placeholder.svg`);
+      }
+
       alert('Profile updated successfully');
       setEditMode(false); // Exit edit mode after saving
     } catch (error) {
