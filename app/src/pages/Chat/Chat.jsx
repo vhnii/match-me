@@ -90,7 +90,7 @@ export default function Chat() {
           return {
             id: uData.id, 
             name: uData.name,
-            profile_picture: uData.profile_picture ? `http://localhost:8080/uploads/${userData.profile_picture}`
+            profile_picture: uData.profile_picture ? `http://localhost:8080/${uData.profile_picture}`
             : `http://localhost:8080/uploads/avatar_placeholder.svg`
           }
         });

@@ -87,8 +87,9 @@ hr.divider {
 }
 
 .sidebar #profile img {
-    height: auto;
+    height: 60px;
     width: 60px;
+    object-fit: cover;
     border-radius: 50%;
     margin-right: 12px;
 }
@@ -139,7 +140,9 @@ hr.divider {
 }
 
 .contact-profile img {
+    height: 40px;
     width: 40px;
+    object-fit: cover;
     border-radius: 50%;
     margin: 0px 12px 0 15px;
 }
@@ -167,9 +170,11 @@ hr.divider {
 }
 
 .content .messages ul li img {
-    width: 36;
+    width: 36px;
     height: 36px;
+    object-fit: cover;
     border-radius: 50%;
+    box-shadow: #007bff 0px 0px 0px 1px;
 }
 
 .content .messages ul li.sent {
