@@ -23,8 +23,8 @@ func Init() {
 		log.Fatal("DB_PASSWORD not set in .env file")
 	}
 
-	// connStr := "host=asusserver.duckdns.org port=9000 user=olavi dbname=users sslmode=disable password=" + dbPassword
-	connStr := "host=localhost port=5432 user=postgres dbname=match sslmode=disable password=" + dbPassword
+	connStr := "host=asusserver.duckdns.org port=9000 user=olavi dbname=users sslmode=disable password=" + dbPassword
+	// connStr := "host=localhost port=5432 user=postgres dbname=match sslmode=disable password=" + dbPassword
 	DB, err = sql.Open("postgres", connStr)
 	if err != nil {
 		log.Fatal(err)
