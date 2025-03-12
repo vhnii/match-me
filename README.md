@@ -64,6 +64,12 @@ npm install
 ```sh 
 npm run dev
 ```
+#### 4️⃣ Access the website
+Once the frontend server is running, open your browser and visit:
+
+```sh
+http://localhost:5173
+```
 
 ## 📌 Usage
 
