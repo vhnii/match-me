@@ -45,7 +45,6 @@ cd cmd/main
 ```sh
 DB_PASSWORD=kartul
 JWT_SECRET_KEY=kartul
-
 ```
 - **Initialize the database and start the backend:**
 ```sh
