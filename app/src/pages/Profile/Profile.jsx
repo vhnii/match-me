@@ -256,7 +256,9 @@ function Profile() {
                     Edit
                   </button>
               )}
-              <button className="disconnect-btn" onClick={() => handleDisconnect(id)}>Disconnect</button>
+              {id && (
+                <button className="disconnect-btn" onClick={() => handleDisconnect(id)}>Disconnect</button>
+              )}
             </div>
           </div>
         </div>
