@@ -5,11 +5,13 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 
 	"match_me/internal/db"
 	"match_me/internal/util"
 	"match_me/internal/websocket"
 
+    "github.com/google/uuid"
 	ws "github.com/gorilla/websocket"
 )
 
@@ -125,42 +127,80 @@ func sendUndeliveredMessages(userID string, client *websocket.Client) {
 }
 
 func GetMessages(w http.ResponseWriter, r *http.Request) {
-	// Extract user ID from the cookie
+	if r.Method != "GET" {
+		util.SendJSONResponse(w, http.StatusMethodNotAllowed, "Method not allowed", nil)
+		return
+	}
+
+	recipientIDStr := r.URL.Query().Get("recipient_id")
+	if recipientIDStr == "" {
+		util.SendJSONResponse(w, http.StatusBadRequest, "Recipient ID is required", nil)
+		return
+	}
+
+	recipientID, err := uuid.Parse(recipientIDStr)
+	if err != nil {
+		util.SendJSONResponse(w, http.StatusBadRequest, "Invalid recipient ID format", nil)
+		return
+	}
+
 	cookie, status, msg := util.RetrieveCookie(r, "userid")
 	if status != http.StatusOK {
 		util.SendJSONResponse(w, status, msg, nil)
 		return
 	}
-	userID := cookie.Value
 
-	// Get recipient ID from request
-	recipientID := r.URL.Query().Get("recipient_id")
-	if recipientID == "" {
-		util.SendJSONResponse(w, http.StatusBadRequest, "Missing recipient_id", nil)
+	userID, err := uuid.Parse(cookie.Value)
+	if err != nil {
+		util.SendJSONResponse(w, http.StatusBadRequest, "Invalid user ID format", nil)
 		return
 	}
 
-	// Fetch messages between the two users
-	rows, err := db.DB.Query(`
-		SELECT sender_id, recipient_id, message, createdat FROM messages 
-		WHERE (sender_id = $1 AND recipient_id = $2) OR (sender_id = $2 AND recipient_id = $1) 
-		ORDER BY createdat ASC`, userID, recipientID)
+	// Get pagination parameters
+	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 {
+		limit = 10
+	}
+	offset := (page - 1) * limit
+
+	query := `
+		SELECT sender_id, recipient_id, message, createdat
+		FROM messages
+		WHERE (sender_id = $1 AND recipient_id = $2)
+		OR (sender_id = $2 AND recipient_id = $1)
+		ORDER BY createdat ASC
+		LIMIT $3 OFFSET $4`
+
+	rows, err := db.DB.Query(query, userID, recipientID, limit, offset)
 	if err != nil {
-		util.SendJSONResponse(w, http.StatusInternalServerError, "Failed to fetch messages", nil)
+		util.SendJSONResponse(w, http.StatusInternalServerError, "Error fetching messages", nil)
 		return
 	}
 	defer rows.Close()
 
-	var messages []websocket.Message
+	var messages []map[string]interface{}
 	for rows.Next() {
-		var senderID, recipientID, text, createdAt string
-		if err := rows.Scan(&senderID, &recipientID, &text, &createdAt); err != nil {
-			log.Println("Error scanning message:", err)
-			continue
+		var senderID, recipientID uuid.UUID
+		var message string
+		var createdAt string
+
+		err := rows.Scan(&senderID, &recipientID, &message, &createdAt)
+		if err != nil {
+			util.SendJSONResponse(w, http.StatusInternalServerError, "Error scanning message", nil)
+			return
 		}
-		messages = append(messages, websocket.Message{Sender: senderID, Recipient: recipientID, Message: text, CreatedAt: createdAt})
+
+		messages = append(messages, map[string]interface{}{
+			"sender":      senderID,
+			"recipient":   recipientID,
+			"message":     message,
+			"created_at":  createdAt,
+		})
 	}
 
-	// Send messages as JSON
 	util.SendJSONResponse(w, http.StatusOK, "Messages fetched successfully", map[string]interface{}{"messages": messages})
 }

@@ -44,6 +44,11 @@ hr.divider {
     background: rgba(0, 0, 0, 0); 
 }
 
+.messages {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
 .content .messages::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.3); 
     border-radius: 4px;
