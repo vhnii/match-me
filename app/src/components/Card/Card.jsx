@@ -14,16 +14,15 @@ export default function Card( { user, onAction, onViewProfile } ) {
 
     const { id, name = "Unknown", username ="N/A", age = "Unknown", profile_picture } = user;
     
-
     return (
         <div className="card" data-userid={id}>
             <div className="profile-image">
-                <img src={profile_picture ? profile_picture : "/images/avatar_placeholder.svg"} alt={name ? `${name}'s image` : "Placeholder avatar"} />
+                <img src={profile_picture ? `http://localhost:8080/${profile_picture}` : "http://localhost:8080/uploads/avatar_placeholder.svg"} alt={name ? `${name}'s image` : "Placeholder avatar"} />
             </div>
             <div className="profile-info">
                 <div className="name">
                     <h2>{name}</h2>
-                    <p>@{username}, {age} years old</p>
+                    {/* <p>@{username}, {age} years old</p> */}
                 </div>
             </div>
             <div className="buttons">
