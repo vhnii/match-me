@@ -73,6 +73,13 @@
     font-weight: normal;
     color: #777;
   }
+  .email {
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+  .email > svg {
+    margin-right: 10px;
+  }
   .location {
     margin: 0.5rem 0;
     text-align: center;

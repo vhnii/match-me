@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {faEnvelope} from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import "./Profile.css";
 
@@ -8,6 +10,7 @@ function Profile() {
   const [editMode, setEditMode] = useState(false);
 
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState(null);
   const [bio, setBio] = useState("");
   const [location, setLocation] = useState("");
   const [hobbies, setHobbies] = useState([]);
@@ -37,6 +40,13 @@ function Profile() {
         setMusicPreferences(profileData?.music_preferences ? profileData.music_preferences.split(', ') : []);
         setlookingFor(profileData?.looking_for || '');
         setProfilePicture(profileData?.profile_picture && profileData?.profile_picture !== "null" && profileData?.profile_picture !== "undefined" ? `http://localhost:8080/${profileData.profile_picture}` : '');
+        
+        // if logged in user (profile owner) then set their e-mail
+        if (!id) {
+          setEmail(profileData?.email || null);
+        }
+      
+      
       } catch (err) {
         console.log(err);
       }
@@ -115,6 +125,9 @@ function Profile() {
                 <img src={profilePicture || "http://localhost:8080/uploads/avatar_placeholder.svg"} alt={`${username}'s profile`} />
               </div>
               <h2>{username || 'Unknown'}</h2>
+              {email && (
+                <p className="email"><FontAwesomeIcon icon={faEnvelope} />{email}</p>
+              )}
               <p className="location">{location}</p>
             </div>
           </div>
