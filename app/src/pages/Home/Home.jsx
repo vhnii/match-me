@@ -28,7 +28,7 @@ export default function Home() {
         // Fetch user name & photo for all recommendations
         const userDetails = await Promise.all(
           recommendationIds.map(async (id) => {
-            const userResponse = await axios.get(`http://localhost:8080/users/${id}`)
+            const userResponse = await axios.get(`http://localhost:8080/users/${id}`, {withCredentials: true})
             return { id , ...userResponse.data.data.user}
           })
         );
@@ -46,11 +46,10 @@ export default function Home() {
     fetchRecommendations();
   }, []);
 
-  const handleAction = async (action) => {
+  const handleAction = async (action, userID) => {
     if (recommendations.length === 0) return
     
-    console.log(`User ${action}d:`, recommendations[0]);
-    const userID = recommendations[0].id;
+    console.log(`User ${action}:`, userID);
     const endpoint = action === "accept" ? "connections/accept" : "connections/reject";
 
     try {
@@ -58,10 +57,10 @@ export default function Home() {
       await axios.post(`http://localhost:8080/${endpoint}`, { targetUserID: userID }, { withCredentials: true })
 
       // Remove the user that was accepted/rejected from UI
-      setRecommendations(prev => prev.slice(1));
+      setRecommendations((prev) => prev.filter(user => user.id !== userID));
 
     } catch (err) {
-      console.error(`Failed to ${action} connection: `, err)
+      console.error(`Failed to ${action}: `, err)
     }
   };
 
@@ -89,11 +88,11 @@ export default function Home() {
   return (
 
     <div className="card-container">
-    {recommendations.map((user, index) => (
-      <div key={user.id} className="card-wrapper" style={{ zIndex: recommendations.length - index }}>
+    {recommendations.map((user) => (
+      <div key={user.id} className="card-wrapper">
         <Card 
           user={user} 
-          onAction={handleAction} 
+          onAction={(action) => handleAction(action, user.id)}
           onViewProfile={() => handleViewProfile(user.id)}
         />
       </div>
