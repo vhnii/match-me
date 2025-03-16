@@ -264,7 +264,7 @@ function Profile() {
                     </>
                 )}
               </div>
-              {!editMode && (
+              {!id && !editMode && (
                   <button className="edit-btn" onClick={() => setEditMode(true)}>
                     Edit
                   </button>
