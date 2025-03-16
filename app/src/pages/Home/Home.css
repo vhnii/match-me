@@ -1,51 +1,282 @@
+.home-container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 2rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Filters Section */
+.filters-section {
+  background-color: #333;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.filter-header h2 {
+  color: #fff;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.filter-toggle-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.filter-toggle-btn:hover {
+  background-color: #0056b3;
+}
+
+/* Location filter */
+.location-filter {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.location-filter label {
+  color: #fff;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.location-filter select {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  box-sizing: border-box;
+  background-color: white;
+  color: #333;
+  cursor: pointer;
+}
+
+.location-filter select:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+.advanced-filters {
+  margin-top: 20px;
+  border-top: 1px solid #555;
+  padding-top: 15px;
+}
+
+.advanced-filters h3 {
+  color: #fff;
+  margin-bottom: 15px;
+  font-size: 1.2rem;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.filter-item {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filter-item label {
+  display: block;
+  color: #fff;
+  margin-bottom: 5px;
+}
+
+.filter-item input,
+.filter-item select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: white;
+  color: #333;
+}
+
+.filter-item input:focus,
+.filter-item select:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.apply-btn {
+  background-color: #28a745;
+  color: white;
+}
+
+.apply-btn:hover {
+  background-color: #218838;
+}
+
+.clear-btn {
+  background-color: #dc3545;
+  color: white;
+}
+
+.clear-btn:hover {
+  background-color: #c82333;
+}
+
 .card-container {
-    display: flex;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.card-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+#no-recommendations {
+  color: #f8f9fa;
+  font-size: 16px;
+  margin-top: 20px;
+  text-align: center;
+  padding: 30px;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+}
+
+/* Media queries */
+@media screen and (max-width: 768px) {
+  .filter-row {
     flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    padding: 20px;
-  }
-  
-  .card-wrapper {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-  }
-  
-  /* Location filter */
-  .location-filter {
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    width: 100%;
-  }
-  
-  .location-filter label {
-    color: #fff;
-    font-weight: bold;
-    margin-bottom: 5px;
-  }
-  
-  .location-filter select {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    box-sizing: border-box;
-    background-color: white;
-    color: #333;
-    cursor: pointer;
-  }
-  
-  .location-filter select:focus {
-    border-color: #007bff;
-    outline: none;
+    gap: 10px;
   }
 
-  #no-recommendations {
-    color: #f8f9fa;
-    font-size: 16px;
-    margin-top: 20px;
-    text-align: center;
+  .filter-item {
+    min-width: 100%;
   }
+
+  .filter-header {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .filter-toggle-btn {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .home-container {
+    width: 95%;
+    margin: 1rem auto;
+  }
+
+  .filters-section {
+    padding: 15px;
+  }
+
+  .location-filter select,
+  .filter-item input,
+  .filter-item select {
+    padding: 8px;
+  }
+}
+
+.advanced-filters select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  font-size: 14px;
+}
+
+.advanced-filters select:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.advanced-filters label {
+  display: block;
+  color: #fff;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.filter-header h2, .advanced-filters h3 {
+  color: #fff;
+  margin-bottom: 15px;
+}
+
+/* Better styling for filter sections */
+.filter-item {
+  margin-bottom: 15px;
+}
+
+/* Improved button styles */
+.filter-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  border-radius: 4px;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.apply-btn {
+  background-color: #28a745;
+  color: white;
+}
+
+.apply-btn:hover {
+  background-color: #218838;
+}
+
+.clear-btn {
+  background-color: #dc3545;
+  color: white;
+}
+
+.clear-btn:hover {
+  background-color: #c82333;
+}
