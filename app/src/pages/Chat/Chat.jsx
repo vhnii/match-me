@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import axios from "axios";
 import { format } from 'date-fns';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -17,11 +17,13 @@ export default function Chat() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const messagesEndRef = useRef(null);
+  const navigate = useNavigate();
+  
   
   // Get the userID from params (when redirected from profile page)
   const userIdFromURL = new URLSearchParams(useLocation().search).get("userId");
 
-  
+
   useEffect(() => {
     if (!user || !user.id) return;
     let ws;
@@ -200,6 +202,7 @@ export default function Chat() {
               <>
                 <img src={chosenUser.profile_picture} alt={chosenUser.name} />
                 <p>{chosenUser.name}</p>
+                <button type="button" className="btn visit-profile" onClick={() => navigate(`/profile/${chosenUser.id}`)}>Go to Profile</button>
               </>
             )}
           </div>
