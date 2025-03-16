@@ -58,8 +58,6 @@ hr.divider {
     background: rgba(0, 0, 0, 0);
 }
 
-
-
 .wrapper {
     display: flex;
     width: 100%;
@@ -80,7 +78,6 @@ hr.divider {
     color: #333333;
     overflow: hidden;
 }
-
 
 .sidebar #profile {
     display: flex;
@@ -127,7 +124,6 @@ hr.divider {
     border-right: 5px solid #007bff;
 }
 
-
 .content {
     flex: 1;
     display: flex;
@@ -162,7 +158,6 @@ hr.divider {
 
 .content > .messages ul {
     list-style: none;
-
     padding: 0 15px;
 }
 
@@ -201,9 +196,6 @@ hr.divider {
 
 .content .messages ul li.sent p {
     background: #007bff;
-}
-
-.content .messages ul li.sent p {
     color: #f5f5f5;
 }
 
@@ -211,7 +203,6 @@ hr.divider {
     color: #333333;
     background: #f5f5f5;
 }
-
 
 .content .messages ul li .message-content {
     display: flex;
@@ -226,7 +217,6 @@ hr.divider {
 
 .content .messages ul li .message-content .message-date {
     font-size: 0.75em;
-    color: #32465a;
     color: #333333;
     margin-bottom: 3px;
 }
@@ -234,9 +224,6 @@ hr.divider {
 .content .messages ul li:not(:first-of-type) .message-content .message-date {
     margin-top: 3px;
 }
-
-
-
 
 .content .message-input{
     display: flex;
@@ -260,25 +247,116 @@ hr.divider {
     width: 50px;
     padding: 12px 0;
     cursor: pointer;
-    background: #32465a;
     background: #007bff;
     color: #f5f5f5;
 }
 
 .content .message-input button:hover {
     background: #1a89ff;
-
 }
 
 .no-messages {
     font-size: 1.5rem;
     font-weight: bold;
     text-align: center;
-    color: #32465a;
     color: #007bff;
     margin-top: 20px;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100%;
+}
+
+@media screen and (max-width: 768px) {
+    .wrapper {
+        flex-direction: column;
+        height: 100vh;
+        max-height: none;
+        min-width: 300px;
+    }
+
+    .sidebar {
+        min-width: 100%;
+        max-width: 100%;
+        width: 100%;
+        height: auto;
+        max-height: 40vh;
+        overflow-y: auto;
+    }
+
+    .content {
+        height: 60vh;
+    }
+
+    .content > .messages {
+        max-height: calc(60vh - 110px);
+    }
+
+    .content .messages ul li p {
+        max-width: 80%;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .sidebar #profile {
+        margin: 15px auto;
+    }
+
+    .sidebar #profile img {
+        height: 50px;
+        width: 50px;
+    }
+
+    .connected-users-heading {
+        padding-left: 15px;
+    }
+
+    .contacts li.contact {
+        padding: 8px 15px;
+    }
+
+    .contact-profile {
+        height: 50px;
+    }
+
+    .contact-profile img {
+        height: 32px;
+        width: 32px;
+        margin: 0 8px 0 10px;
+    }
+
+    .content .messages ul li img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .content .messages ul li {
+        gap: 6px;
+        margin: 8px 0;
+    }
+
+    .content .messages ul li p {
+        padding: 8px 12px;
+        font-size: 0.9em;
+    }
+
+    .content .message-input input {
+        padding: 10px 15px 10px 8px;
+    }
+
+    .content .message-input button {
+        width: 40px;
+        padding: 10px 0;
+    }
+}
+
+@media (hover: none) {
+    .contacts li.contact {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .content .message-input button {
+        padding: 14px 0;
+    }
 }
