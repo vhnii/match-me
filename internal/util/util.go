@@ -113,6 +113,10 @@ func similarityScore(attr1, attr2 string) float64 {
 		}
 	}
 
+    if len(set1) == 0 || len(set2) == 0 {
+    		return 0
+    	}
+
     return float64(common*2) / float64(len(set1)+len(set2))
 }
 
