@@ -1,26 +1,44 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './ProfileSetup.css';
+import Modal from './Modal';
 
 function ProfileSetup() {
     const [username, setUsername] = useState('');
     const [bio, setBio] = useState('');
     const [location, setLocation] = useState('');
     const [locations, setLocations] = useState([]);
-    const [hobbies, setHobbies] = useState('');
-    const [interests, setInterests] = useState('');
-    const [foodPreferences, setFoodPreferences] = useState('');
-    const [musicPreferences, setMusicPreferences] = useState('');
-    const [lookingFor, setlookingFor] = useState('');
+
+    // Change these to arrays for checkbox selections
+    const [hobbies, setHobbies] = useState([]);
+    const [interests, setInterests] = useState([]);
+    const [foodPreferences, setFoodPreferences] = useState([]);
+    const [musicPreferences, setMusicPreferences] = useState([]);
+    const [lookingFor, setLookingFor] = useState('');
+
     const [profilePicture, setProfilePicture] = useState(null);
     const [errorMsg, setErrorMsg] = useState(null);
+
+    // Modal states
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [modalCategory, setModalCategory] = useState('');
+    const [availableOptions, setAvailableOptions] = useState([]);
+    const [selectedOptions, setSelectedOptions] = useState([]);
+
+    // Predefined options for each category
+    const categoryOptions = {
+        hobbies: ['Reading', 'Gaming', 'Cooking', 'Hiking', 'Photography', 'Sports', 'Traveling', 'Painting', 'Dancing', 'Fashion', 'Art', 'Outdoors'],
+        interests: ['Technology', 'Music', 'Movies', 'Science', 'Art', 'History', 'Politics', 'Fashion', 'Environment', 'Literature', 'Reading', 'Travel', 'Fitness', 'Cooking'],
+        foodPreferences: ['Meat-Lover', 'Pescatarian', 'Vegetarian', 'Vegan'],
+        musicPreferences: ['Classical', 'DnB', 'EDM', 'Hip-Hop', 'Indie', 'Jazz', 'Pop', 'Rock', 'Techno'],
+        lookingFor: ['Casual Dating', 'Relationship', 'Networking', 'Friendship', 'Chat Buddies']
+    };
 
     // Fetch locations
     useEffect(() => {
         const fetchLocations = async () => {
             try {
                 const response = await axios.get('http://localhost:8080/locations', {withCredentials: true});
-                console.log("response: ", response)
                 setLocations(response.data.data.locations);
             } catch (error) {
                 console.error('Error fetching locations: ', error)
@@ -30,6 +48,68 @@ function ProfileSetup() {
         fetchLocations();
     }, []);
 
+    const openModal = (category) => {
+        setModalCategory(category);
+        setAvailableOptions(categoryOptions[category]);
+
+        // Set currently selected options
+        let currentSelected = [];
+        switch(category) {
+            case 'hobbies':
+                currentSelected = hobbies;
+                break;
+            case 'interests':
+                currentSelected = interests;
+                break;
+            case 'foodPreferences':
+                currentSelected = foodPreferences;
+                break;
+            case 'musicPreferences':
+                currentSelected = musicPreferences;
+                break;
+            case 'lookingFor':
+                currentSelected = [lookingFor];
+                break;
+        }
+
+        setSelectedOptions(currentSelected);
+        setIsModalOpen(true);
+    };
+
+    const handleCheckboxChange = (option) => {
+        if (modalCategory === 'lookingFor') {
+            setSelectedOptions([option]);
+            return;
+        }
+
+        setSelectedOptions(prev =>
+            prev.includes(option)
+                ? prev.filter(item => item !== option)
+                : [...prev, option]
+        );
+    };
+
+    const saveModalSelections = () => {
+        switch(modalCategory) {
+            case 'hobbies':
+                setHobbies(selectedOptions);
+                break;
+            case 'interests':
+                setInterests(selectedOptions);
+                break;
+            case 'foodPreferences':
+                setFoodPreferences(selectedOptions);
+                break;
+            case 'musicPreferences':
+                setMusicPreferences(selectedOptions);
+                break;
+            case 'lookingFor':
+                setLookingFor(selectedOptions[0] || '');
+                break;
+        }
+        setIsModalOpen(false);
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErrorMsg(null);
@@ -38,10 +118,10 @@ function ProfileSetup() {
         formData.append('username', username);
         formData.append('bio', bio);
         formData.append('location', location);
-        formData.append('hobbies', hobbies);
-        formData.append('interests', interests);
-        formData.append('foodPreferences', foodPreferences);
-        formData.append('musicPreferences', musicPreferences);
+        formData.append('hobbies', hobbies.join(', '));
+        formData.append('interests', interests.join(', '));
+        formData.append('foodPreferences', foodPreferences.join(', '));
+        formData.append('musicPreferences', musicPreferences.join(', '));
         formData.append('lookingFor', lookingFor);
         if (profilePicture) {
             formData.append('profile_picture', profilePicture);
@@ -65,76 +145,87 @@ function ProfileSetup() {
     };
 
     return (
-        <form className="form-container" onSubmit={handleSubmit}>
-            <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Username"
-                required
-            />
-            <textarea
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder="About Me"
-                required
-            />
-            <select value={location} onChange={(e) => { setLocation(e.target.value)}} required>
-                <option value="">Select Location</option>
-                {locations.map((loc) => (
-                    <option key={loc.id} value={loc.location}>
-                        {loc.location}
-                    </option>
-                ))}
-            </select>
-            <input
-                type="text"
-                value={hobbies}
-                onChange={(e) => setHobbies(e.target.value)}
-                placeholder="Hobbies (comma-separated)"
-                required
-            />
-            <input
-                type="text"
-                value={interests}
-                onChange={(e) => setInterests(e.target.value)}
-                placeholder="Interests (comma-separated)"
-                required
-            />
-            <input
-                type="text"
-                value={foodPreferences}
-                onChange={(e) => setFoodPreferences(e.target.value)}
-                placeholder="Favorite Foods (comma-separated)"
-                required
-            />
-            <input
-                type="text"
-                value={musicPreferences}
-                onChange={(e) => setMusicPreferences(e.target.value)}
-                placeholder="Favorite Music Genres (comma-separated)"
-                required
-            />
-            <input
-                type="text"
-                value={lookingFor}
-                onChange={(e) => setlookingFor(e.target.value)}
-                placeholder="What are you looking for?"
-                required
-            />
-            <input
-                type="file"
-                onChange={(e) => setProfilePicture(e.target.files[0])}
-                accept="image/*"
-            />
-            <button type="submit">Complete Profile</button>
+        <>
+            <form className="form-container" onSubmit={handleSubmit}>
+                <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Username"
+                    required
+                />
+                <textarea
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="About Me"
+                    required
+                />
+                <select value={location} onChange={(e) => { setLocation(e.target.value)}} required>
+                    <option value="">Select Location</option>
+                    {locations.map((loc) => (
+                        <option key={loc.id} value={loc.location}>
+                            {loc.location}
+                        </option>
+                    ))}
+                </select>
 
-            {errorMsg && (
-                <div className="error-message">
-                    {errorMsg}
+                <div className="category-selector" onClick={() => openModal('hobbies')}>
+                    <span>{hobbies.length ? hobbies.join(', ') : 'Select Hobbies'}</span>
                 </div>
-            )}
-        </form>
+
+                <div className="category-selector" onClick={() => openModal('interests')}>
+                    <span>{interests.length ? interests.join(', ') : 'Select Interests'}</span>
+                </div>
+
+                <div className="category-selector" onClick={() => openModal('foodPreferences')}>
+                    <span>{foodPreferences.length ? foodPreferences.join(', ') : 'Select Food Preferences'}</span>
+                </div>
+
+                <div className="category-selector" onClick={() => openModal('musicPreferences')}>
+                    <span>{musicPreferences.length ? musicPreferences.join(', ') : 'Select Music Preferences'}</span>
+                </div>
+
+                <div className="category-selector" onClick={() => openModal('lookingFor')}>
+                    <span>{lookingFor || 'What are you looking for?'}</span>
+                </div>
+
+                <input
+                    type="file"
+                    onChange={(e) => setProfilePicture(e.target.files[0])}
+                    accept="image/*"
+                />
+                <button type="submit">Complete Profile</button>
+
+                {errorMsg && (
+                    <div className="error-message">
+                        {errorMsg}
+                    </div>
+                )}
+            </form>
+
+            <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+                <div className="modal-header">
+                    <h2>Select {modalCategory === 'lookingFor' ? 'what you are looking for' : modalCategory}</h2>
+                </div>
+                <div className="checkbox-container">
+                    {availableOptions.map(option => (
+                        <label key={option} className="checkbox-item">
+                            <input
+                                type={modalCategory === 'lookingFor' ? 'radio' : 'checkbox'}
+                                value={option}
+                                checked={selectedOptions.includes(option)}
+                                onChange={() => handleCheckboxChange(option)}
+                            />
+                            {option}
+                        </label>
+                    ))}
+                </div>
+                <div className="modal-actions">
+                    <button type="button" onClick={saveModalSelections}>Save</button>
+                    <button type="button" onClick={() => setIsModalOpen(false)}>Cancel</button>
+                </div>
+            </Modal>
+        </>
     );
 }
 
