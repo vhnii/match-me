@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faEnvelope} from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
@@ -7,6 +7,7 @@ import "./Profile.css";
 
 function Profile() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [editMode, setEditMode] = useState(false);
 
   const [username, setUsername] = useState("");
@@ -45,7 +46,6 @@ function Profile() {
         if (!id) {
           setEmail(profileData?.email || null);
         }
-      
       
       } catch (err) {
         console.log(err);
@@ -129,6 +129,9 @@ function Profile() {
                 <p className="email"><FontAwesomeIcon icon={faEnvelope} />{email}</p>
               )}
               <p className="location">{location}</p>
+              {id && (
+                <button type="button" className="btn cta" onClick={() => navigate(`/chat?userId=${id}`)}>Go to Chat</button>
+              )}
             </div>
           </div>
 

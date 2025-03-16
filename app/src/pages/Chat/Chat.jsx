@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { useLocation } from 'react-router-dom';
 import axios from "axios";
 import { format } from 'date-fns';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -16,6 +17,11 @@ export default function Chat() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const messagesEndRef = useRef(null);
+  
+  // Get the userID from params (when redirected from profile page)
+  const userIdFromURL = new URLSearchParams(useLocation().search).get("userId");
+
+  
   useEffect(() => {
     if (!user || !user.id) return;
     let ws;
@@ -29,7 +35,6 @@ export default function Chat() {
       ws.onmessage = (event) => {
         const receivedMessage = JSON.parse(event.data);
         const isSentByCurrentUser = receivedMessage.sender === user.id;
-        const isChatOpen = chosenUser.id === receivedMessage.sender;
         const formattedReceivedMessage = {
           text: receivedMessage.message,
           type: isSentByCurrentUser ? "sent" : "reply",
@@ -71,8 +76,9 @@ export default function Chat() {
         }
 
         const usersReqs = connectionIds.map((id) => {
-          return axios.get(`http://localhost:8080/users/${id}`);
+          return axios.get(`http://localhost:8080/users/${id}`, {withCredentials: true});
         });
+
         const users = await Promise.all(usersReqs);
         const userList = users.map((res) => {
           const uData = res.data.data.user;
@@ -85,6 +91,12 @@ export default function Chat() {
         });
         
         setConnections(userList);
+
+        // If there is userId given as url parameter then open the chat automatically.
+        if (userIdFromURL) {
+          const user = userList.find(user => user.id === userIdFromURL);
+          if (user) setChosenUser(user);
+        }
 
       } catch (err) {
         setConnections([]);
