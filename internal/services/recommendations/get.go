@@ -6,7 +6,9 @@ import (
 	service "match_me/internal/services/users"
 	"match_me/internal/util"
 	"net/http"
+	"os"
 	"sort"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -18,7 +20,13 @@ type UserRecommendation struct {
 	Timestamp time.Time
 }
 
-const MINIMUM_SCORE_THRESHOLD = 35.0
+// Get the 'MINIMUM_SCORE_THRESHOLD' from .env variables or default to 25.0
+var MINIMUM_SCORE_THRESHOLD = func() float64 {
+	if v, err := strconv.ParseFloat(os.Getenv("MINIMUM_SCORE_THRESHOLD"), 64); err == nil {
+		return v
+	}
+	return 25.0
+}()
 
 // Returns recommendations (max 10, only ids)
 func Recommendations(w http.ResponseWriter, r *http.Request) {

@@ -54,7 +54,7 @@ func GetUserBio(w http.ResponseWriter, r *http.Request) {
 	err := db.QueryRow(query, userID).Scan(&bio.ID, &tmpInterests, &tmpHobbies, &tmpMusicPref, &tmpFoodPref, &bio.Location, &bio.LookingFor)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			util.SendJSONResponse(w, http.StatusNotFound, "User bio found", nil)
+			util.SendJSONResponse(w, http.StatusNotFound, "User bio not found", nil)
 		} else {
 			util.SendJSONResponse(w, http.StatusInternalServerError, "Error fetching user bio", nil)
 		}
