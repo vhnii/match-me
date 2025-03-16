@@ -12,3 +12,40 @@
     width: 100%;
   }
   
+  /* Location filter */
+  .location-filter {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    width: 100%;
+  }
+  
+  .location-filter label {
+    color: #fff;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  
+  .location-filter select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    background-color: white;
+    color: #333;
+    cursor: pointer;
+  }
+  
+  .location-filter select:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+
+  #no-recommendations {
+    color: #f8f9fa;
+    font-size: 16px;
+    margin-top: 20px;
+    text-align: center;
+  }

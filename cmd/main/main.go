@@ -34,6 +34,7 @@ func main() {
 	r.PathPrefix("/uploads/").Handler(http.StripPrefix("/uploads/", http.FileServer(http.Dir("./uploads"))))
 
 	// API
+	r.HandleFunc("/users/locations", handlers.GetUsersLocations).Methods("GET")
 	r.HandleFunc("/users/{id}", handlers.GetUser).Methods("GET")
 	r.HandleFunc("/users/{id}/profile", handlers.GetUserProfile).Methods("GET")
 	r.HandleFunc("/users/{id}/bio", handlers.GetUserBio).Methods("GET")
