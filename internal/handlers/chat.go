@@ -11,7 +11,7 @@ import (
 	"match_me/internal/util"
 	"match_me/internal/websocket"
 
-    "github.com/google/uuid"
+	"github.com/google/uuid"
 	ws "github.com/gorilla/websocket"
 )
 
@@ -172,7 +172,7 @@ func GetMessages(w http.ResponseWriter, r *http.Request) {
 		FROM messages
 		WHERE (sender_id = $1 AND recipient_id = $2)
 		OR (sender_id = $2 AND recipient_id = $1)
-		ORDER BY createdat ASC
+		ORDER BY createdat DESC
 		LIMIT $3 OFFSET $4`
 
 	rows, err := db.DB.Query(query, userID, recipientID, limit, offset)
@@ -195,10 +195,10 @@ func GetMessages(w http.ResponseWriter, r *http.Request) {
 		}
 
 		messages = append(messages, map[string]interface{}{
-			"sender":      senderID,
-			"recipient":   recipientID,
-			"message":     message,
-			"created_at":  createdAt,
+			"sender":     senderID,
+			"recipient":  recipientID,
+			"message":    message,
+			"created_at": createdAt,
 		})
 	}
 

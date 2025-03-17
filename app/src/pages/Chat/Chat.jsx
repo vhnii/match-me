@@ -12,6 +12,7 @@ export default function Chat() {
   const [chosenUser, setChosenUser] = useState({id: "", name: ""});
   const [connections, setConnections] = useState([]);
   const [messages, setMessages] = useState({});
+  const [unreadMessages, setUnreadMessages] = useState({});
   const [inputValue, setInputValue] = useState("");
   const { user } = useAuth();
   const [page, setPage] = useState(1);
@@ -19,6 +20,7 @@ export default function Chat() {
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
+  const chosenUserRef = useRef(chosenUser);
   const navigate = useNavigate();
   
   
@@ -32,6 +34,7 @@ export default function Chat() {
     }
   };
 
+
   useEffect(() => {
     if (!user || !user.id) return;
     let ws;
@@ -42,33 +45,46 @@ export default function Chat() {
         setSocket(ws);
         console.log("Connected to WebSocket");
       };
+      
       ws.onmessage = (event) => {
         const receivedMessage = JSON.parse(event.data);
         const isSentByCurrentUser = receivedMessage.sender === user.id;
+        const isChatOpen = chosenUserRef.current.id === receivedMessage.sender;
+
         const formattedReceivedMessage = {
           text: receivedMessage.message,
           type: isSentByCurrentUser ? "sent" : "reply",
           timestamp: receivedMessage.created_at ? format(new Date(receivedMessage.created_at), "dd. MMMM yyyy, HH:mm")
               : format(new Date(), "dd. MMMM yyyy, HH:mm")
         };
+
         setMessages((prev) => {
           const userMessages = prev[isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender] || [];
+
+
           return {
             ...prev,
-            [isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender]: [
-              ...userMessages,
-              formattedReceivedMessage,
-            ],
+            [isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender]: [...userMessages, formattedReceivedMessage],
           };
         });
+
+        if (!isChatOpen) {
+          setUnreadMessages((prev) => ({
+            ...prev,
+            [receivedMessage.sender]: (prev[receivedMessage.sender] || 0) + 1,
+          }))
+        }
+
         // Only scroll to bottom for new messages
         scrollToBottom();
       };
+
       ws.onclose = () => {
         console.log("WebSocket disconnected");
         setSocket(null);
         setTimeout(connectWebSocket, 3000);
       };
+
       ws.onerror = (err) => {
         console.error("WebSocket error: ", err);
         ws.close();
@@ -79,6 +95,7 @@ export default function Chat() {
 
     return () => ws && ws.close();
   }, [user]);
+
 
   useEffect(() => {
     const fetchConnections = async () => {
@@ -122,6 +139,13 @@ export default function Chat() {
     fetchConnections();
   }, []);
 
+
+  // If 'chosenUser' state changes update ref also, so it can be used with ws
+  useEffect(() => {
+    chosenUserRef.current = chosenUser;
+  }, [chosenUser]);
+
+
   useEffect(() => {
     if (!chosenUser.id) return;
 
@@ -149,6 +173,12 @@ export default function Chat() {
               ? format(new Date(message.created_at), "dd. MMMM yyyy, HH:mm")
               : format(new Date(), "dd. MMMM yyyy, HH:mm"),
         }));
+
+
+        if (page === 1) {
+          formattedMessages.reverse();
+        }
+
 
         // Save current scroll height before adding new messages
         const scrollContainer = messagesContainerRef.current;
@@ -193,6 +223,26 @@ export default function Chat() {
     fetchMessages();
   }, [chosenUser.id, page]);
 
+
+  const sortedConnections = [...connections].sort((a, b) => {
+    const unreadA = unreadMessages[a.id] || 0;
+    const unreadB = unreadMessages[b.id] || 0;
+  
+    // Sort by unread first
+    if (unreadA !== unreadB) {
+      return unreadB - unreadA;
+    }
+  
+    // Then sort by the most recent message time
+    const lastMessageA = messages[a.id]?.[messages[a.id].length - 1];
+    const lastMessageB = messages[b.id]?.[messages[b.id].length - 1];
+  
+    if (!lastMessageA) return 1;
+    if (!lastMessageB) return -1;
+    return new Date(lastMessageB.timestamp) - new Date(lastMessageA.timestamp);
+  });
+
+
   const handleSendMessage = () => {
     if (inputValue.trim() && socket && chosenUser.id) {
       const messageData = {
@@ -217,6 +267,12 @@ export default function Chat() {
     setChosenUser({id: user.id, name: user.name, profile_picture: user.profile_picture});
     setPage(1); // Reset to first page when changing users
     setHasMore(true);
+
+    // Mark messages as read
+    setUnreadMessages((prev) => ({
+      ...prev,
+      [user.id]: 0,
+    }));
   };
 
   const handleScroll = (e) => {
@@ -240,12 +296,15 @@ export default function Chat() {
           <div className="connected-users-heading">Connected Users</div>
           <div className="contacts">
             <ul>
-              {connections.map((user) => (
+              {sortedConnections.map((user) => (
                   <li key={user.id} data-id={user.id}
                       className={`contact ${chosenUser.id === user.id ? "active" : ""}`}
                       onClick={() => handleSwitchUser(user)}
                   >
                     {user.name}
+                    {unreadMessages[user.id] > 0 && (
+                      <span className="unread-badge">{unreadMessages[user.id]}</span>
+                    )}
                   </li>
               ))}
             </ul>

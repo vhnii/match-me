@@ -2,7 +2,6 @@ package websocket
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"sync"
 
@@ -88,8 +87,6 @@ func (m *Hub) SendMessage(fromUserID, toUserID, message string) {
 		return
 	}
 
-	fmt.Println("CreatedAt: ", createdAt)
-
 	msg := Message{
 		Sender:    fromUserID,
 		Recipient: toUserID,
@@ -125,7 +122,7 @@ func saveMessageToDB(senderID, recipientID, text string) (int, string, error) {
 	var createdAt string
 
 	err := db.DB.QueryRow(
-		"INSERT INTO messages (sender_id, recipient_id, message, createdat, isread, delivered) VALUES ($1, $2, $3, NOW(), FALSE, FALSE) RETURNING id, createdat",
+		"INSERT INTO messages (sender_id, recipient_id, message, createdat, isread, delivered) VALUES ($1, $2, $3, CURRENT_TIMESTAMP AT TIME ZONE 'UTC', FALSE, FALSE) RETURNING id, createdat",
 		senderID, recipientID, text,
 	).Scan(&messageID, &createdAt)
 
