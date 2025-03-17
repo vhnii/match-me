@@ -369,6 +369,13 @@ hr.divider {
     }
 }
 
+.loading-messages {
+    text-align: center;
+    padding: 10px;
+    color: #666;
+    font-size: 0.8rem;
+}
+
 @media (hover: none) {
     .contacts li.contact {
         padding-top: 12px;

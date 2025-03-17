@@ -16,13 +16,21 @@ export default function Chat() {
   const { user } = useAuth();
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const navigate = useNavigate();
   
   
   // Get the userID from params (when redirected from profile page)
   const userIdFromURL = new URLSearchParams(useLocation().search).get("userId");
 
+  // Function to scroll to bottom of messages
+  const scrollToBottom = () => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   useEffect(() => {
     if (!user || !user.id) return;
@@ -43,13 +51,18 @@ export default function Chat() {
           timestamp: receivedMessage.created_at ? format(new Date(receivedMessage.created_at), "dd. MMMM yyyy, HH:mm")
               : format(new Date(), "dd. MMMM yyyy, HH:mm")
         };
-        setMessages((prev) => ({
-          ...prev,
-          [isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender]: [
-            ...(prev[isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender] || []),
-            formattedReceivedMessage,
-          ],
-        }));
+        setMessages((prev) => {
+          const userMessages = prev[isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender] || [];
+          return {
+            ...prev,
+            [isSentByCurrentUser ? receivedMessage.recipient_id : receivedMessage.sender]: [
+              ...userMessages,
+              formattedReceivedMessage,
+            ],
+          };
+        });
+        // Only scroll to bottom for new messages
+        scrollToBottom();
       };
       ws.onclose = () => {
         console.log("WebSocket disconnected");
@@ -107,14 +120,24 @@ export default function Chat() {
     };
 
     fetchConnections();
-
   }, []);
 
   useEffect(() => {
     if (!chosenUser.id) return;
-  
+
+    if (page === 1) {
+      setMessages(prev => ({
+        ...prev,
+        [chosenUser.id]: []
+      }));
+      setHasMore(true);
+    }
+
     const fetchMessages = async () => {
+      if (loading) return;
+
       try {
+        setLoading(true);
         const response = await axios.get(`http://localhost:8080/messages?recipient_id=${chosenUser.id}&page=${page}&limit=20`, {
           withCredentials: true,
         });
@@ -126,21 +149,49 @@ export default function Chat() {
               ? format(new Date(message.created_at), "dd. MMMM yyyy, HH:mm")
               : format(new Date(), "dd. MMMM yyyy, HH:mm"),
         }));
-        setMessages((prev) => ({
-          ...prev,
-          [chosenUser.id]: page === 1 ? formattedMessages : [...formattedMessages, ...(prev[chosenUser.id] || [])]
-        }));
+
+        // Save current scroll height before adding new messages
+        const scrollContainer = messagesContainerRef.current;
+        const prevScrollHeight = scrollContainer ? scrollContainer.scrollHeight : 0;
+
+        setMessages((prev) => {
+          // For new users or first page
+          if (page === 1) {
+            return {
+              ...prev,
+              [chosenUser.id]: formattedMessages
+            };
+          }
+
+          return {
+            ...prev,
+            [chosenUser.id]: [...formattedMessages, ...(prev[chosenUser.id] || [])]
+          };
+        });
 
         if (formattedMessages.length < 20) {
           setHasMore(false);
         }
 
+        if (page > 1 && scrollContainer && formattedMessages.length > 0) {
+          setTimeout(() => {
+            const newScrollHeight = scrollContainer.scrollHeight;
+            scrollContainer.scrollTop = newScrollHeight - prevScrollHeight;
+          }, 50);
+        } else if (page === 1) {
+          // Scroll to bottom for initial load
+          setTimeout(scrollToBottom, 100);
+        }
+
       } catch (err) {
         console.error("Error fetching messages:", err);
+      } finally {
+        setLoading(false);
       }
     };
+
     fetchMessages();
-  }, [chosenUser, page]);
+  }, [chosenUser.id, page]);
 
   const handleSendMessage = () => {
     if (inputValue.trim() && socket && chosenUser.id) {
@@ -156,16 +207,20 @@ export default function Chat() {
         [chosenUser.id]: [...(prev[chosenUser.id] || []), { type: "sent", text: inputValue, timestamp: format(new Date(), "dd. MMMM yyyy, HH:mm") }]
       }));
       setInputValue("");
+
+      // Scroll to bottom when sending a new message
+      setTimeout(scrollToBottom, 100);
     }
   };
 
   const handleSwitchUser = (user) => {
     setChosenUser({id: user.id, name: user.name, profile_picture: user.profile_picture});
-    setPage(1);
+    setPage(1); // Reset to first page when changing users
     setHasMore(true);
   };
+
   const handleScroll = (e) => {
-    if (e.target.scrollTop === 0 && hasMore) {
+    if (e.target.scrollTop === 0 && hasMore && !loading) {
       setPage((prevPage) => prevPage + 1);
     }
   };
@@ -206,7 +261,10 @@ export default function Chat() {
               </>
             )}
           </div>
-          <div className="messages" onScroll={handleScroll}>
+          <div className="messages" ref={messagesContainerRef} onScroll={handleScroll}>
+            {loading && page > 1 && (
+                <div className="loading-messages">Loading more messages...</div>
+            )}
             <ul>
               {messages[chosenUser.id] && Array.isArray(messages[chosenUser.id]) && messages[chosenUser.id].length > 0 ? (
                   messages[chosenUser.id].map((message, index) => (
@@ -227,7 +285,13 @@ export default function Chat() {
             <div ref={messagesEndRef} />
           </div>
           <div className="message-input">
-            <input type="text" placeholder="Write your message..." value={inputValue} onChange={(e) => setInputValue(e.target.value)} />
+            <input
+                type="text"
+                placeholder="Write your message..."
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+            />
             <button type="submit" onClick={handleSendMessage}>
               <FontAwesomeIcon icon={faPaperPlane} />
             </button>
